@@ -67,18 +67,19 @@ res_filtered_final <- res_filtered |>
 head(res_filtered_final)
 dim(res_filtered_final)
 
-# Top 10 genes positively differentially expressed.
-top10_genes <- res_filtered_final |>
-  arrange(desc(log2FoldChange)) |>
-  head(n = 10)
-top10_genes
+# Pull all the upregulated genes 
+upregulated_genes <- res_filtered_final |>
+  filter(log2FoldChange >= 1)
 
-# Top 10 genes negatively differentially expressed
-bot10_genes <- res_filtered_final |>
-  arrange(log2FoldChange) |>
-  head(n = 10)
-bot10_genes
+# Downregulated genes
+downregulated_genes <- res_filtered_final |>
+  filter(log2FoldChange <= -1)
 
-# Save the results
-write.csv(res_filtered_final, file = "output_dataset/infect_status_results_filtered.csv")
+# Export as CSV files
+write.csv(upregulated_genes,
+          "output_dataset/upregulated_genes_infect_status.csv",
+          row.names = TRUE)
 
+write.csv(downregulated_genes,
+          "output_dataset/downregulated_genes_infect_status.csv",
+          row.names = TRUE)
