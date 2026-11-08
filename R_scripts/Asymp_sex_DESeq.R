@@ -31,6 +31,9 @@ dds_matrix$sex <- relevel(dds_matrix$sex, ref = "female")
 # Run DESeq2 --> have a list of genes for investigation 
 dds <- DESeq(dds_matrix)
 
+# Save the DESeq2 object 
+saveRDS(dds, "output_dataset/dds_asymp_sex.rds")
+
 
 # PCA plot 
 rld <- rlog(dds)
@@ -64,19 +67,13 @@ res_filtered <- res_no_NA |> filter(padj <= 0.05)
 head(res_filtered)
 dim(res_filtered) 
 
-# Pull genes with more than 2x higher/lower expression
-res_filtered_final <- res_filtered |>
-  filter(log2FoldChange <= -1 | log2FoldChange >= 1)
-head(res_filtered_final)
-dim(res_filtered_final)
-
 # Pull all the upregulated genes 
-upregulated_genes <- res_filtered_final |>
-  filter(log2FoldChange >= 1)
+upregulated_genes <- res_filtered |>
+  filter(log2FoldChange > 0)
 
 # Downregulated genes
-downregulated_genes <- res_filtered_final |>
-  filter(log2FoldChange <= -1)
+downregulated_genes <- res_filtered |>
+  filter(log2FoldChange < 0)
 
 # Export as CSV files
 write.csv(upregulated_genes,
