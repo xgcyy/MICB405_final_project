@@ -6,6 +6,9 @@ library(tidyverse)
 library(DESeq2)
 library(dplyr)
 library(RColorBrewer)
+library(org.Hs.eg.db)
+library(AnnotationDbi)
+library(pheatmap)
 
 #Read in results
 dat <- read_csv("output_dataset/differentially_expressed_genes_asymp_sex.csv")
