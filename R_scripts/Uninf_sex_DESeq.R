@@ -82,3 +82,8 @@ write.csv(upregulated_genes,
 write.csv(downregulated_genes,
           "output_dataset/downregulated_genes_uninf_male_tofemale.csv",
           row.names = TRUE)
+
+#Exporting both up- and down-regulated genes for volcano plot purposes
+write.csv(res_filtered,
+          "output_dataset/differentially_expressed_genes_uninf_sex.csv",
+          row.names = TRUE)
