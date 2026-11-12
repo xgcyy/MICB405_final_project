@@ -1,0 +1,110 @@
+# Visualization of Differential Gene Expression Analysis: Uninfected vs Asymptomatic 
+# (non-sex stratified)
+# Loading required packages -----------------------------------------------
+
+library(tidyverse)
+library(DESeq2)
+library(dplyr)
+library(RColorBrewer)
+
+#Read in results
+dat <- read_csv("output_dataset/differentially_expressed_genes_asymp_sex.csv")
+
+#To add color and annotations to volcano plot for upregulated and downregulated genes
+labelled_dat <- dat %>%
+  mutate(up_down = case_when(
+    padj < 0.05 & log2FoldChange > 1 ~ "UP", # label genes in the top right quadrant of the volcano plot
+    padj < 0.05 & log2FoldChange < -1 ~ "DOWN", # label genes in the top left quadrant of the volcano plot
+    TRUE ~ "NONE"
+  ))
+
+#Colored volcano plot -- will label inflammatory genes after GO analysis is added
+labelled_dat %>% 
+  ggplot(aes(x = log2FoldChange, y = -log10(padj), color = up_down)) + 
+  geom_point() +
+  geom_hline(yintercept = -log10(0.05), linetype = "dashed") +
+  geom_vline(xintercept = c(-1, 1), linetype = "dashed")
+
+# Bar plot for top ten highest and lowest deferentially expressed genes**
+# Selecting the top 10 and bot 10 genes
+top10Genes <- dat %>%
+  arrange(desc(log2FoldChange)) %>% 
+  head(n = 10)
+
+bot10Genes <- dat %>%
+  arrange(log2FoldChange) %>% 
+  head(n = 10)
+
+#Ordering the bar plots (note: gene id column is "...1")
+order <- top10Genes %>% 
+  dplyr::select(...1) %>% 
+  pull()
+
+order <- bot10Genes %>% 
+  dplyr::select(...1) %>% 
+  pull()
+
+#Plotting the top 10 ordered genes
+top10Genes %>% 
+  ggplot(aes(x = ...1, y = log2FoldChange)) +
+  geom_col() +
+  scale_x_discrete(limits = order) +
+  coord_flip()
+
+#Plotting the bot 10 ordered genes
+bot10Genes %>% 
+  ggplot(aes(x = ...1, y = log2FoldChange)) +
+  geom_col() +
+  scale_x_discrete(limits = order) +
+  coord_flip()
+
+#topGO visualization with upregulated genes
+up_GO <- read_csv("output_dataset/GO_asymp_sex_up.csv")
+
+#Filtering for significant GO terms
+up_GO_filtered <- up_GO %>%
+  mutate(GeneRatio = Significant/Annotated, weight01 = as.numeric(weight01)) %>%
+  filter(weight01 <= 0.05) %>%
+  head(n = 20)
+
+up_GO_filtered_arranged <- up_GO_filtered %>% 
+  arrange(GeneRatio) %>%
+  mutate(Term = factor(Term))
+
+order_term <- up_GO_filtered_arranged %>% 
+  pull(Term)
+
+#Visualizing upregulated GO terms in male vs female asymptomatic patients
+up_GO_filtered_arranged %>% 
+  ggplot(aes(x= Term, y = GeneRatio, colour = weight01)) +
+  geom_col(width = 0.05) +
+  geom_point(size = 3) +
+  coord_flip() +
+  scale_x_discrete(limits = order_term) + 
+  scale_colour_gradient(low = "red", high = "blue")
+
+#Do the same for downregulated genes
+down_GO <- read_csv("output_dataset/GO_asymp_sex_down.csv")
+
+#Filtering for significant GO terms
+down_GO_filtered <- down_GO %>%
+  mutate(GeneRatio = Significant/Annotated, weight01 = as.numeric(weight01)) %>%
+  filter(weight01 <= 0.05) %>%
+  head(n = 20)
+
+down_GO_filtered_arranged <- down_GO_filtered %>% 
+  arrange(GeneRatio) %>%
+  mutate(Term = factor(Term))
+
+order_term <- down_GO_filtered_arranged %>% 
+  pull(Term)
+
+#Visualizing upregulated GO terms in asymptomatic vs healthy patients
+down_GO_filtered_arranged %>% 
+  ggplot(aes(x= Term, y = GeneRatio, colour = weight01)) +
+  geom_col(width = 0.05) +
+  geom_point(size = 3) +
+  coord_flip() +
+  scale_x_discrete(limits = order_term) + 
+  scale_colour_gradient(low = "red", high = "blue")
+
