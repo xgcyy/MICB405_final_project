@@ -11,6 +11,8 @@ library(pheatmap)
 
 #Read in results
 dat <- read_csv("output_dataset/differentially_expressed_genes_asymp_sex.csv")
+colnames(dat)[1] <- "gene_id"
+dds = readRDS("output_dataset/dds_asymp_sex.rds")
 
 #To add color and annotations to volcano plot for upregulated and downregulated genes
 labelled_dat <- dat %>%
@@ -59,6 +61,68 @@ bot10Genes %>%
   geom_col() +
   scale_x_discrete(limits = order) +
   coord_flip()
+
+
+# Z-Score Heatmap ----------------------------------------------------
+vsd <- assay(vst(dds))
+
+Z <- t(scale(t(vsd)))
+
+# Check the Z-score matrix
+head(Z)
+
+# Extract the row indices (akak the location in the matrix) of the rows with the highest variation
+topVarGenes <- rowVars(vsd) %>% 
+  order(decreasing = TRUE) %>% 
+  head(20) 
+
+# Subset the Z-score matrix for only the row we're interested in (stored in topVarGenes)
+Z_topGenes <- Z[topVarGenes,] 
+heatmap <- pheatmap(Z_topGenes,
+                    main = "Top 20 Differentially Expressed Genes")
+heatmap
+
+# Heat map for significant differentially expressed genes
+sig_genes <- dat$gene_id[
+  !is.na(dat$padj) &
+    dat$padj < 0.05
+]
+
+length(sig_genes)
+
+# Select the 19 significant genes
+vsd_sig <- vsd[sig_genes, , drop = FALSE]
+
+# Calculate Z-scores for each gene
+Z_sig <- t(scale(t(vsd_sig)))
+
+# Add sex annotation
+annotation_col <- data.frame(
+  Sex = colData(dds)$sex,
+  row.names = colnames(dds)
+)
+
+ann_colors <- list(
+  Sex = c(
+    female = "#E78AC3",
+    male = "#94B3FF"
+  )
+)
+
+DEG_heatmap <- pheatmap(
+  Z_sig,
+  annotation_col = annotation_col,
+  annotation_colors = ann_colors,
+  main = "Sex-Associated DEGs in Asymptomatic SARS-CoV-2 Patients",
+  fontsize_row = 10,
+  fontsize_col = 9,
+  scale = "none"
+)
+
+ggsave("figure/htmp_asymp_deg.jpeg",
+       DEG_heatmap,
+       width = 8,
+       height = 8)
 
 #topGO visualization with upregulated genes
 up_GO <- read_csv("output_dataset/GO_asymp_sex_up.csv")

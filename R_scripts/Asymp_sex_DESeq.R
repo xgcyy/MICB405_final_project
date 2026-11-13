@@ -30,6 +30,7 @@ dds_matrix$sex <- relevel(dds_matrix$sex, ref = "female")
 
 # Run DESeq2 --> have a list of genes for investigation 
 dds <- DESeq(dds_matrix)
+summary(results(dds, name = "sex_male_vs_female"))
 
 # Save the DESeq2 object 
 saveRDS(dds, "output_dataset/dds_asymp_sex.rds")
@@ -88,3 +89,4 @@ write.csv(downregulated_genes,
 write.csv(res_filtered,
           "output_dataset/differentially_expressed_genes_asymp_sex.csv",
           row.names = TRUE)
+
