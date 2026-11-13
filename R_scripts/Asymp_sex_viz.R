@@ -8,6 +8,7 @@ library(RColorBrewer)
 library(org.Hs.eg.db)
 library(AnnotationDbi)
 library(pheatmap)
+library(ggrepel)
 
 #Read in results
 dat <- read_csv("output_dataset/differentially_expressed_genes_asymp_sex.csv")
@@ -28,6 +29,84 @@ labelled_dat %>%
   geom_point() +
   geom_hline(yintercept = -log10(0.05), linetype = "dashed") +
   geom_vline(xintercept = c(-1, 1), linetype = "dashed")
+
+# volcano plot comparing males vs. females within the asymptomatic SARS-CoV-2 cohort
+# This plot will include all the genes compared but will highlight the differentially expressed ones
+# Extract all differential expression results
+res <- results(
+  dds,
+  contrast = c("sex", "male", "female")
+)
+
+# Convert results to dataframe
+volcano_data <- as.data.frame(res) %>%
+  rownames_to_column("gene_id")
+dim(volcano_data)
+head(volcano_data)
+
+volcano_data <- volcano_data %>%
+  filter(!is.na(padj), !is.na(log2FoldChange)) %>%
+  mutate(
+    regulation = case_when(
+      padj < 0.05 & log2FoldChange > 0 ~ "Higher in males",
+      padj < 0.05 & log2FoldChange < 0 ~ "Higher in females",
+      TRUE ~ "Not significant"
+    )
+  )
+table(volcano_data$regulation)
+
+
+volcano_plot <- ggplot(
+  volcano_data,
+  aes(x = log2FoldChange, y = -log10(padj))
+) +
+  geom_point(aes(color = regulation),
+             size = 1.5,
+             alpha = 1) +
+  
+  scale_color_manual(
+    values = c(
+      "Higher in males" = "#94B3FF",
+      "Higher in females" = "#E78AC3",
+      "Not significant" = "grey75"
+    )
+  ) +
+  geom_hline(
+    yintercept = -log10(0.05),
+    linetype = "dashed"
+  ) +
+  
+  labs(
+    title = "Sex-Associated Differential Gene Expression",
+    subtitle = "Asymptomatic SARS-CoV-2 Patients",
+    x = "Log2 Fold Change (Male vs. Female)",
+    y = expression(-log[10]("Adjusted p-value")),
+    color = "Differential Expression"
+  ) +
+  
+  theme_classic(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold"),
+    axis.title = element_text(face = "bold"),
+    legend.title = element_text(face = "bold")
+  )+
+  geom_text_repel(
+    data = volcano_data %>%
+      filter(regulation != "Not significant"),
+    aes(label = gene_id),
+    size = 3,
+    fontface = "bold",
+    max.overlaps = Inf,
+    box.padding = 0.5,
+    point.padding = 0.3
+  )+
+  geom_hline(yintercept = -log10(0.05), linetype = "dashed") +
+  geom_vline(xintercept = c(-1, 1), linetype = "dashed")
+volcano_plot
+ggsave("figure/volc_asymp_deg.jpeg",
+       volcano_plot,
+       width = 10,
+       height = 10)
 
 # Bar plot for top ten highest and lowest deferentially expressed genes**
 # Selecting the top 10 and bot 10 genes
