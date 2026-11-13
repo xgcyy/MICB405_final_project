@@ -1,7 +1,6 @@
 # Visualization of Differential Gene Expression Analysis: Uninfected vs Asymptomatic 
 # (non-sex stratified)
 # Loading required packages -----------------------------------------------
-
 library(tidyverse)
 library(DESeq2)
 library(dplyr)
@@ -78,13 +77,33 @@ order_term <- up_GO_filtered_arranged %>%
   pull(Term)
 
 #Visualizing upregulated GO terms in male vs female asymptomatic patients
-up_GO_filtered_arranged %>% 
+up_GO_plot <- up_GO_filtered_arranged %>% 
   ggplot(aes(x= Term, y = GeneRatio, colour = weight01)) +
   geom_col(width = 0.05) +
   geom_point(size = 3) +
   coord_flip() +
   scale_x_discrete(limits = order_term) + 
-  scale_colour_gradient(low = "red", high = "blue")
+  labs(y = "Proportion of differentially expressed genes",
+       x = "Upregulated Biological Process",
+        color = "GO Enrichment p-value")+
+  scale_colour_gradient(low = "pink", high = "blue")+
+  theme(
+    axis.text.x = element_text(face = "bold"),
+    axis.text.y = element_text(face = "bold"),
+    axis.title.x = element_text(face = "bold"),
+    axis.title.y = element_text(face = "bold"),
+    legend.title = element_text(face = "bold"),
+    legend.text = element_text(face = "bold"),
+    plot.title = element_text(face = "bold")
+  )
+  
+up_GO_plot
+
+# Save the plot 
+ggsave("figure/up_GO_asymp.jpeg",
+       up_GO_plot,
+       width = 10,
+       height = 8)
 
 #Do the same for downregulated genes
 down_GO <- read_csv("output_dataset/GO_asymp_sex_down.csv")
@@ -102,12 +121,30 @@ down_GO_filtered_arranged <- down_GO_filtered %>%
 order_term <- down_GO_filtered_arranged %>% 
   pull(Term)
 
-#Visualizing upregulated GO terms in asymptomatic vs healthy patients
-down_GO_filtered_arranged %>% 
+#Visualizing downregulated GO terms in asymptomatic vs healthy patients
+down_GO_plot <- down_GO_filtered_arranged %>% 
   ggplot(aes(x= Term, y = GeneRatio, colour = weight01)) +
   geom_col(width = 0.05) +
   geom_point(size = 3) +
   coord_flip() +
   scale_x_discrete(limits = order_term) + 
-  scale_colour_gradient(low = "red", high = "blue")
+  labs(y = "Proportion of differentially expressed genes",
+       x = "Downregulated Biological Process",
+       color = "GO Enrichment p-value")+
+  scale_colour_gradient(low = "pink", high = "blue")+
+  theme(
+    axis.text.x = element_text(face = "bold"),
+    axis.text.y = element_text(face = "bold"),
+    axis.title.x = element_text(face = "bold"),
+    axis.title.y = element_text(face = "bold"),
+    legend.title = element_text(face = "bold"),
+    legend.text = element_text(face = "bold"),
+    plot.title = element_text(face = "bold")
+  )
+down_GO_plot
 
+# Save the plot 
+ggsave("figure/down_GO_asymp.jpeg",
+       down_GO_plot,
+       width = 10,
+       height = 8)
