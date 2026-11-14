@@ -21,8 +21,8 @@ geneUniverse <- rownames(res_infection)[
 
 # Loading lists of differentially expressed genes 
 
-up_gene <- read.csv("output_dataset/downregulated_genes_female_infection.csv")
-down_gene <- read.csv("output_dataset/upregulated_genes_female_infection.csv")
+up_gene <- read.csv("output_dataset/upregulated_genes_female_infection.csv")
+down_gene <- read.csv("output_dataset/downregulated_genes_female_infection.csv")
 colnames(up_gene)[1] <- "gene_id"
 colnames(down_gene)[1] <- "gene_id"
 
@@ -38,7 +38,7 @@ down_gene_list <- factor(as.integer(geneUniverse %in% downregulated_gene_names))
 names(up_gene_list) <- geneUniverse
 names(down_gene_list) <- geneUniverse
 
-# Building topGOdata objects 
+# Building topGOdata object for upregulated genes
 
 up_GO_data <- new("topGOdata",
                   description = "infect_stats_uninf_asymp",
@@ -48,7 +48,7 @@ up_GO_data <- new("topGOdata",
                   mapping = "org.Hs.eg.db",
                   ID = "symbol")
 
-# Now do it again for the down-regulated genes.
+# Repeat for downregulated genes
 
 down_GO_data <- new("topGOdata",
                     description = "infect_stats_uninf_asymp",
@@ -117,8 +117,8 @@ geneUniverse <- rownames(res_infection)[
 
 # Loading lists of differentially expressed genes 
 
-up_gene <- read.csv("output_dataset/downregulated_genes_male_infection.csv")
-down_gene <- read.csv("output_dataset/upregulated_genes_male_infection.csv")
+up_gene <- read.csv("output_dataset/upregulated_genes_male_infection.csv")
+down_gene <- read.csv("output_dataset/downregulated_genes_male_infection.csv")
 colnames(up_gene)[1] <- "gene_id"
 colnames(down_gene)[1] <- "gene_id"
 
@@ -229,9 +229,7 @@ immune_GO <- all_GO %>%
   filter(
     weight01 < 0.05,
     grepl(
-      "immune|inflamm|cytokine|interferon|interleukin|chemokine|viral|
-      virus|antiviral|leukocyte|lymphocyte|macrophage|monocyte|neutrophil|
-      antigen|T-cell|B-cell|T cell|B cell|defense response|NF-kappaB|JAK-STAT",
+      "immune|inflamm|cytokine|interferon|interleukin|chemokine|viral|virus|antiviral|leukocyte|lymphocyte|macrophage|monocyte|neutrophil|antigen|T-cell|B-cell|T cell|B cell|defense response|NF-kappaB|JAK-STAT",
       Term,
       ignore.case = TRUE
     )
@@ -311,7 +309,7 @@ up_GO_plot
 
 ggsave("figure/Within_sex_up_GO.jpeg",
        up_GO_plot,
-       width = 10,
+       width = 15,
        height = 8)
 
 # Select pathways downregulated following infection
@@ -344,6 +342,8 @@ down_GO_plot
 
 ggsave("figure/Within_sex_down_GO.jpeg",
        down_GO_plot,
-       width = 10,
+       width = 15,
        height = 8)
+
+
 
