@@ -1,4 +1,5 @@
-# Differential Gene Expression Analysis comparing infected and uninfected within-sex
+# Differential Gene Expression Analysis comparing 
+# infected and uninfected within-sex
 
 # Loading required packages -----------------------------------------------
 
@@ -14,7 +15,7 @@ read_count <- readRDS("output_dataset/count_matrix.rds")
 columns_data <- readRDS("output_dataset/metadata.rds")
 
 
-# Infected Female to Uninfected Female Comparison -----------------------------------------------
+# Infected Female to Uninfected Female Comparison ------------------------------
 # Select female samples --> control 
 female_samples <- columns_data$sex == "female"
 

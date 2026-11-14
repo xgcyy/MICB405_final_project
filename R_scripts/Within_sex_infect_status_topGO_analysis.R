@@ -283,28 +283,60 @@ GO_comparison <- GO_comparison %>%
 up_GO_comparison <- GO_comparison %>%
   filter(direction == "Up")
 
+
 # Grouped bar graph comparing upregulated pathways 
 up_GO_plot <- ggplot(
-    up_GO_comparison,
-    aes(
-      x = reorder(Term, logP),
-      y = logP,
-      fill = sex
-    )) +
-    geom_col(position = "dodge") +
-    coord_flip() +
-    labs(
+  up_GO_comparison,
+  aes(
+    x = reorder(Term, logP),
+    y = logP,
+    fill = sex
+  )) +
+  geom_col(position = position_dodge(width = 0.75),
+           width = 0.65) +
+  coord_flip() +
+  scale_x_discrete(
+    labels = function(x) stringr::str_wrap(x, width = 35)
+  ) +
+  labs(
     title = "Upregulated immune pathways during asymptomatic infection",
     x = "GO Biological Process",
     y = "-log10(GO enrichment p-value)",
     fill = "Sex"
   ) + # Dotted significance cutoff
-    geom_hline(
-      yintercept = -log10(0.05),
-      linetype = "dotted",
-      color = "black",
-      linewidth = 0.8
-  ) 
+  geom_hline(
+    yintercept = -log10(0.05),
+    linetype = "dotted",
+    color = "grey45",
+    linewidth = 0.8
+  ) +
+  scale_fill_manual(
+    values = c(
+      "Female" = "#CC79A7",
+      "Male" = "#0072B2"
+    )
+  )+
+  theme_classic(base_size = 12) +
+  theme(
+    axis.text.y = element_text(
+      size = 11,
+      color = "black"
+    ),
+    axis.text.x = element_text(
+      size = 11,
+      color = "black"
+    ),
+    axis.title.x = element_text(
+      size = 12,
+      face = "bold"
+    ),
+    legend.position = "top",
+    legend.title = element_text(face = "bold"),
+    panel.grid.major.x = element_line(
+      color = "grey90",
+      linewidth = 0.3
+    )
+  )
 up_GO_plot
 
 ggsave("figure/Within_sex_up_GO.jpeg",
@@ -324,8 +356,12 @@ down_GO_plot <- ggplot(
     y = logP,
     fill = sex
   )) +
-  geom_col(position = "dodge") +
+  geom_col(position = position_dodge(width = 0.75),
+           width = 0.65) +
   coord_flip() +
+  scale_x_discrete(
+    labels = function(x) stringr::str_wrap(x, width = 35)
+  ) +
   labs(
     title = "Downregulated immune pathways during asymptomatic infection",
     x = "GO Biological Process",
@@ -335,9 +371,37 @@ down_GO_plot <- ggplot(
   geom_hline(
     yintercept = -log10(0.05),
     linetype = "dotted",
-    color = "black",
+    color = "grey45",
     linewidth = 0.8
-  ) 
+  ) +
+  scale_fill_manual(
+    values = c(
+      "Female" = "#CC79A7",
+      "Male" = "#0072B2"
+    )
+  )+
+  theme_classic(base_size = 12) +
+  theme(
+    axis.text.y = element_text(
+      size = 11,
+      color = "black"
+    ),
+    axis.text.x = element_text(
+      size = 11,
+      color = "black"
+    ),
+    axis.title.x = element_text(
+      size = 12,
+      face = "bold"
+    ),
+    legend.position = "top",
+    legend.title = element_text(face = "bold"),
+    panel.grid.major.x = element_line(
+      color = "grey90",
+      linewidth = 0.3
+    )
+  )
+
 down_GO_plot
 
 ggsave("figure/Within_sex_down_GO.jpeg",
