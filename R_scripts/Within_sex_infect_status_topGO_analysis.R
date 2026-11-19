@@ -455,6 +455,10 @@ up_GO_generatio <- ggplot(
     theme_classic()
 up_GO_generatio
 
+ggsave("figure/up_GO_generatio.jpeg",
+       up_GO_generatio,
+       width = 15,
+       height = 8)
 
 down_GO_generatio <- ggplot(
   down_GO_comparison,
@@ -499,3 +503,9 @@ down_GO_generatio <- ggplot(
   ) +
   theme_classic()
 down_GO_generatio
+
+
+ggsave("figure/down_GO_generatio.jpeg",
+       down_GO_generatio,
+       width = 15,
+       height = 8)
