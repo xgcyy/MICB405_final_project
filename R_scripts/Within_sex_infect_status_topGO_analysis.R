@@ -112,8 +112,7 @@ res_infection <- results(
 )
 
 geneUniverse <- rownames(res_infection)[
-  !is.na(res_infection$padj)
-]
+  !is.na(res_infection$padj)]
 
 # Loading lists of differentially expressed genes 
 
@@ -409,5 +408,94 @@ ggsave("figure/Within_sex_down_GO.jpeg",
        width = 15,
        height = 8)
 
+#Now generating the same figure as above, but with GO enrichment score rather than p-value on the X-axis
+dodge <- position_dodge(width = 0.75)
+
+up_GO_generatio <- ggplot(
+    up_GO_comparison,
+    aes(
+      x = reorder(Term, GeneRatio),
+      y = GeneRatio,
+      group = sex
+    )
+  ) +
+    geom_col(
+      aes(fill = sex),
+      width = 0.2,
+      position = dodge
+    ) +
+    geom_point(
+      aes(color = weight01),
+      shape = 16,
+      size = 3.5,
+      position = dodge
+    ) +
+    coord_flip() +
+    scale_color_gradient(
+    low = "#6A3D9A",    # Dark purple: small p-values
+    high = "#D3D3D3"    # Light grey: large p-values
+    ) +
+    scale_fill_manual( 
+    values = c(         # Orders the sex in the legend to match the order of bars top to bottom
+      "Female" = "#F8766D",
+      "Male" = "#00BFC4"
+    ),
+    breaks = c("Male", "Female")
+  ) +
+    labs(
+      x = "GO Biological Process",
+      y = "Gene Ratio",
+      fill = "Sex",
+      color = "GO p-value"
+    ) + 
+    guides(
+      fill = guide_legend(order = 1),
+      color = guide_colorbar(order = 2)
+    ) +
+    theme_classic()
+up_GO_generatio
 
 
+down_GO_generatio <- ggplot(
+  down_GO_comparison,
+  aes(
+    x = reorder(Term, GeneRatio),
+    y = GeneRatio,
+    group = sex
+  )
+) +
+  geom_col(
+    aes(fill = sex),
+    width = 0.2,
+    position = dodge
+  ) +
+  geom_point(
+    aes(color = weight01),
+    shape = 16,
+    size = 3.5,
+    position = dodge
+  ) +
+  coord_flip() +
+  scale_color_gradient(
+    low = "#6A3D9A",    # Dark purple: small p-values
+    high = "#D3D3D3"    # Light grey: large p-values
+  ) +
+  scale_fill_manual( 
+    values = c(         # Orders the sex in the legend to match the order of bars top to bottom
+      "Female" = "#F8766D",
+      "Male" = "#00BFC4"
+    ),
+    breaks = c("Male", "Female")
+  ) +
+  labs(
+    x = "GO Biological Process",
+    y = "Gene Ratio",
+    fill = "Sex",
+    color = "GO p-value"
+  ) +
+  guides(
+    fill = guide_legend(order = 1),
+    color = guide_colorbar(order = 2)
+  ) +
+  theme_classic()
+down_GO_generatio
