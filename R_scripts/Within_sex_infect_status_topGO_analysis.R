@@ -509,3 +509,6 @@ ggsave("figure/down_GO_generatio.jpeg",
        down_GO_generatio,
        width = 15,
        height = 8)
+
+
+
