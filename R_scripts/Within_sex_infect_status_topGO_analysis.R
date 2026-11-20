@@ -2,6 +2,7 @@
 library(org.Hs.eg.db)
 library(topGO)
 library(tidyverse)
+library(DESeq2)
 
 # Comparison between female infectious status ----------------------------------
 
@@ -10,10 +11,7 @@ dds <- readRDS("output_dataset/dds_female_infection.rds")
 
 
 # Use all genes tested in DESeq2 analysis to construct the gene universe
-res_infection <- results(
-  dds,
-  contrast = c("infection_status", "asymptomatic", "uninfected")
-)
+res_infection <- results(dds,contrast = c("infection_status", "asymptomatic", "uninfected"))
 
 geneUniverse <- rownames(res_infection)[
   !is.na(res_infection$padj)
@@ -409,100 +407,139 @@ ggsave("figure/Within_sex_down_GO.jpeg",
        height = 8)
 
 #Now generating the same figure as above, but with GO enrichment score rather than p-value on the X-axis
-dodge <- position_dodge(width = 0.75)
+dodge <- position_dodge(width = 0.65)
 
-up_GO_generatio <- ggplot(
-    up_GO_comparison,
+# Make a function for the plot
+
+make_generatio_plot <- function(data, plot_title) {
+  
+  ggplot(
+    data,
     aes(
       x = reorder(Term, GeneRatio),
       y = GeneRatio,
       group = sex
     )
   ) +
+    
     geom_col(
       aes(fill = sex),
-      width = 0.2,
+      width = 0.30,
       position = dodge
     ) +
+    
     geom_point(
-      aes(color = weight01),
-      shape = 16,
+      aes(
+        color = sex,
+        shape = Significance
+      ),
       size = 3.5,
+      stroke = 1.2,
       position = dodge
     ) +
+    
     coord_flip() +
-    scale_color_gradient(
-    low = "#6A3D9A",    # Dark purple: small p-values
-    high = "#D3D3D3"    # Light grey: large p-values
+    
+    # Wrap long GO term names
+    scale_x_discrete(
+      labels = function(x) stringr::str_wrap(x, width = 35)
     ) +
-    scale_fill_manual( 
-    values = c(         # Orders the sex in the legend to match the order of bars top to bottom
-      "Female" = "#F8766D",
-      "Male" = "#00BFC4"
-    ),
-    breaks = c("Male", "Female")
-  ) +
+    
+    # Display GeneRatio as percentage
+    scale_y_continuous(
+      labels = scales::label_percent(),
+      breaks = seq(0, 1, 0.2),
+      limits = c(0, 1),
+      expand = expansion(mult = c(0, 0.04))
+    ) +
+    
+    # Consistent colours for both sexes
+    scale_fill_manual(
+      values = c(
+        "Female" = "#CC79A7",
+        "Male" = "#0072B2"
+      )
+    ) +
+    
+    scale_color_manual(
+      values = c(
+        "Female" = "#CC79A7",
+        "Male" = "#0072B2"
+      ),
+      guide = "none"
+    ) +
+    
+    # Filled and hollow circles indicate significance
+    scale_shape_manual(
+      values = c(
+        "p < 0.05" = 16,
+        "p >= 0.05" = 1
+      )
+    ) +
+    
     labs(
-      x = "GO Biological Process",
-      y = "Gene Ratio",
+      title = plot_title,
+      x = "GO Biological Pathways",
+      y = "DEGs per GO term",
       fill = "Sex",
-      color = "GO p-value"
-    ) + 
+      shape = "Nominal enrichment"
+    ) +
+    
     guides(
       fill = guide_legend(order = 1),
-      color = guide_colorbar(order = 2)
+      shape = guide_legend(order = 2)
     ) +
-    theme_classic()
+    
+    theme_classic(base_size = 12) +
+    
+    theme(
+      axis.text.y = element_text(
+        size = 14,
+        color = "black"
+      ),
+      axis.text.x = element_text(
+        size = 14,
+        color = "black"
+      ),
+      axis.title.x = element_text(
+        size = 15,
+        face = "bold"
+      ),
+      axis.title.y = element_text(
+        size = 15,
+        face = "bold"
+      ),
+      plot.title = element_text(
+        size = 14,
+        face = "bold"
+      ),
+      legend.position = "top",
+      legend.title = element_text(face = "bold"),
+      panel.grid.major.x = element_line(
+        color = "grey90",
+        linewidth = 0.3
+      )
+    )
+}
+
+
+up_GO_generatio <- make_generatio_plot(
+  up_GO_comparison,
+  "Enrichment among infection-upregulated genes"
+)
+
+down_GO_generatio <- make_generatio_plot(
+  down_GO_comparison,
+  "Enrichment among infection-downregulated genes"
+)
+
 up_GO_generatio
+down_GO_generatio
 
 ggsave("figure/up_GO_generatio.jpeg",
        up_GO_generatio,
        width = 15,
        height = 8)
-
-down_GO_generatio <- ggplot(
-  down_GO_comparison,
-  aes(
-    x = reorder(Term, GeneRatio),
-    y = GeneRatio,
-    group = sex
-  )
-) +
-  geom_col(
-    aes(fill = sex),
-    width = 0.2,
-    position = dodge
-  ) +
-  geom_point(
-    aes(color = weight01),
-    shape = 16,
-    size = 3.5,
-    position = dodge
-  ) +
-  coord_flip() +
-  scale_color_gradient(
-    low = "#6A3D9A",    # Dark purple: small p-values
-    high = "#D3D3D3"    # Light grey: large p-values
-  ) +
-  scale_fill_manual( 
-    values = c(         # Orders the sex in the legend to match the order of bars top to bottom
-      "Female" = "#F8766D",
-      "Male" = "#00BFC4"
-    ),
-    breaks = c("Male", "Female")
-  ) +
-  labs(
-    x = "GO Biological Process",
-    y = "Gene Ratio",
-    fill = "Sex",
-    color = "GO p-value"
-  ) +
-  guides(
-    fill = guide_legend(order = 1),
-    color = guide_colorbar(order = 2)
-  ) +
-  theme_classic()
-down_GO_generatio
 
 
 ggsave("figure/down_GO_generatio.jpeg",
