@@ -181,7 +181,7 @@ PCA_plot <- PCA_plot +
 PCA_plot
 
 ggsave(
-  "figure/Figure1A_PCA.pdf",
+  "figure/Figure1A_PCA.jpeg",
   plot = PCA_plot,
   width = 7,
   height = 5,
@@ -229,7 +229,7 @@ distance_heatmap <- pheatmap(
 )
 
 ggsave(
-  "figure/Figure1B_sample_distance.pdf",
+  "figure/Figure1B_sample_distance.jpeg",
   plot = distance_heatmap$gtable,
   width = 9,
   height = 7,
