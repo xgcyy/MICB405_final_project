@@ -424,7 +424,7 @@ make_generatio_plot <- function(data, plot_title) {
     
     geom_col(
       aes(fill = sex),
-      width = 0.20,
+      width = 0.30,
       position = dodge
     ) +
     
@@ -494,15 +494,19 @@ make_generatio_plot <- function(data, plot_title) {
     
     theme(
       axis.text.y = element_text(
-        size = 11,
+        size = 14,
         color = "black"
       ),
       axis.text.x = element_text(
-        size = 11,
+        size = 14,
         color = "black"
       ),
       axis.title.x = element_text(
-        size = 12,
+        size = 15,
+        face = "bold"
+      ),
+      axis.title.y = element_text(
+        size = 15,
         face = "bold"
       ),
       plot.title = element_text(
