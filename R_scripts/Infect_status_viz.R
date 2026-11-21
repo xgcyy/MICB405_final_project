@@ -9,6 +9,8 @@ library(RColorBrewer)
 library(org.Hs.eg.db)
 library(AnnotationDbi)
 library(pheatmap)
+library(ggrepel)
+library(GO.db)
 
 # Read in results ----------------------------------------------------
 res_filtered <- read_csv("output_dataset/differentially_expressed_genes_infect_status.csv")
@@ -18,6 +20,255 @@ down_pathway <- read_csv("output_dataset/GO_infection_down.csv")
 dds = readRDS("output_dataset/dds_infection.rds")
 
 # Volcano plot ----------------------------------------------------
+
+# Extract complete DESeq2 results
+res_all <- results(
+  dds,
+  contrast = c(
+    "infection_status",
+    "asymptomatic",
+    "uninfected"
+  )
+) %>%
+  as.data.frame() %>%
+  rownames_to_column("gene_id")
+
+# Classify genes, where only significant genes will be labelled with Up or down
+res_all <- res_all %>%
+  filter(!is.na(padj), !is.na(log2FoldChange)) %>%
+  mutate(
+    up_down = case_when(
+      padj < 0.05 & log2FoldChange > 1 ~ "UP",
+      padj < 0.05 & log2FoldChange < -1 ~ "DOWN",
+      TRUE ~ "NONE"
+    )
+  )
+
+# biologically relevant genes
+genes_of_interest <- c(
+  "TNF", "IL6", "IL1B", "NFKBIA",
+  "ISG15", "MX1", "OAS1", "IFIT1",
+  "IFIT3", "RSAD2",
+  "STAT1", "STAT2", "IRF7",
+  "CXCL10", "CCL2", "CCL5",
+  "IL10", "IL7R", "SOCS1", "SOCS3",
+  "S100A8", "S100A9", "LCN2", "CAMP",
+  "IFIT2", "IFITM1", "IFITM2", "IFITM3",
+  "IFI6", "IFI27", "IFI44", "IFI44L",
+  "OAS2", "OAS3", "OASL",
+  "MX2", "DDX58", "IFIH1",
+  "IRF1", "IRF9",
+  "HLA-A", "HLA-B", "HLA-C",
+  "HLA-DRA", "HLA-DRB1", "B2M",
+  "CXCL9", "CXCL11",
+  "IL1RN", "TNFAIP3",
+  "CD274", "GBP1", "GBP2")
+
+immune_genes <- res_all %>%
+  filter(gene_id %in% genes_of_interest) %>%
+  dplyr::select(
+    gene_id,
+    log2FoldChange,
+    padj,
+    up_down
+  ) %>%
+  arrange(padj)
+
+regulation_colors <- c(
+  "UP" = "#C65D4A",
+  "DOWN" = "#457B9D",
+  "NONE" = "#D3D3D3"
+)
+
+genes_to_label <- c(
+  "OAS1", "OAS2", "OAS3",
+  "CXCL10", "SOCS1",
+  "TNFAIP3", "IL6", "IFI44"
+)
+
+# Biologically relevant immune genes
+genes_to_label <- c(
+  "OAS1", "OAS2", "OAS3",
+  "CXCL10", "SOCS1",
+  "TNFAIP3", "IL6", "IFI44"
+)
+
+# Three most upregulated genes
+top3_up <- res_all %>%
+  filter(up_down == "UP") %>%
+  slice_max(log2FoldChange, n = 3, with_ties = FALSE)
+
+# Three most downregulated genes
+top3_down <- res_all %>%
+  filter(up_down == "DOWN") %>%
+  slice_min(log2FoldChange, n = 3, with_ties = FALSE)
+
+# Combine genes for labeling
+label_genes <- res_all %>%
+  filter(
+    gene_id %in% c(
+      genes_to_label,
+      top3_up$gene_id,
+      top3_down$gene_id
+    )
+  ) %>%
+  mutate(
+    Gene_category = case_when(
+      gene_id %in% genes_to_label ~ "Immune-related DEGs",
+      TRUE ~ "Largest fold changes"
+    )
+  )
+
+
+labelled_vp <- ggplot(
+  res_all,
+  aes(x = log2FoldChange,
+      y = -log10(pmax(padj, .Machine$double.xmin)))
+) +
+  
+  # Background genes
+  geom_point(
+    data = res_all %>% filter(up_down == "NONE"),
+    aes(color = up_down),
+    size = 1.2,
+    alpha = 0.6
+  ) +
+  
+  # Upregulated and downregulated genes
+  geom_point(
+    data = res_all %>% filter(up_down != "NONE"),
+    aes(color = up_down),
+    size = 1.5,
+    alpha = 0.8
+  ) +
+  
+  # Adjusted p-value threshold
+  geom_hline(
+    yintercept = -log10(0.05),
+    linetype = "dashed",
+    color = "grey45",
+    linewidth = 0.5
+  ) +
+  
+  # Fold-change thresholds
+  geom_vline(
+    xintercept = c(-1, 1),
+    linetype = "dashed",
+    color = "grey45",
+    linewidth = 0.5
+  ) +
+  
+  # Highlight selected genes
+  geom_point(
+    data = label_genes,
+    aes(
+      fill = up_down,
+      shape = Gene_category
+    ),
+    color = "black",
+    size = 3.5,
+    stroke = 0.7
+  ) +
+  
+  # Gene labels
+  geom_text_repel(
+    data = label_genes,
+    aes(label = gene_id),
+    color = "black",
+    fontface = "italic",
+    size = 3.5,
+    box.padding = 0.6,
+    point.padding = 0.4,
+    min.segment.length = 0,
+    segment.color = "grey45",
+    segment.size = 0.3,
+    max.overlaps = Inf,
+    seed = 42
+  ) +
+  
+  # Regulation colours
+  scale_color_manual(
+    values = regulation_colors,
+    breaks = c("UP", "DOWN", "NONE"),
+    labels = c(
+      "Upregulated",
+      "Downregulated",
+      "Non-statistically significant genes"
+    )
+  ) +
+  
+  scale_fill_manual(
+    values = regulation_colors,
+    guide = "none"
+  ) +
+  
+  # Shapes for selected genes
+  scale_shape_manual(
+    values = c(
+      "Immune-related DEGs" = 21,
+      "Largest fold changes" = 23
+    ),
+    breaks = c(
+      "Immune-related DEGs",
+      "Largest fold changes"
+    )
+  ) +
+  
+  # Axis and legend labels
+  labs(
+    x = expression(log[2](" fold change")),
+    y = expression(-log[10]("adjusted p-value")),
+    color = "Regulation",
+    shape = "Selected genes"
+  ) +
+  
+  # Legend formatting
+  guides(
+    color = guide_legend(
+      order = 1,
+      override.aes = list(size = 3, alpha = 1)
+    ),
+    shape = guide_legend(
+      order = 2,
+      override.aes = list(fill = "grey75")
+    )
+  ) +
+  
+  # Publication-style formatting
+  theme_classic(base_size = 12) +
+  
+  theme(
+    axis.title = element_text(
+      face = "bold",
+      size = 13
+    ),
+    axis.text = element_text(
+      color = "black",
+      size = 11
+    ),
+    legend.title = element_text(
+      face = "bold",
+      size = 11
+    ),
+    legend.text = element_text(size = 10),
+    legend.position = "top",
+    legend.box = "vertical",
+    plot.margin = margin(10, 15, 10, 15)
+  )
+
+labelled_vp
+
+ggsave(
+  "figure/Figure2A_volcano.jpeg",
+  plot = labelled_vp,
+  width = 8,
+  height = 6,
+  bg = "white"
+)
+
+
+
+# Old code for volcano plots just to keep ----------------------------
 
 # Select GO BP terms of interest
 up_GO_filtered <- up_pathway %>%
@@ -127,89 +378,297 @@ heatmap
 # Bar plot ----------------------------------------------------
 
 # Top 10 upregulated genes
-top10Genes <- res_filtered %>%
-  arrange(desc(log2FoldChange)) %>% 
-  head(n = 10)
-top10Genes
+top10Genes <- res_all %>%
+  filter(up_down == "UP") %>%
+  arrange(desc(log2FoldChange)) %>%
+  slice_head(n = 10)
 
 # Top 10 downregulated genes
-bot10Genes <- res_filtered %>%
-  arrange(log2FoldChange) %>% 
-  head(n = 10)
-bot10Genes
+bot10Genes <- res_all %>%
+  filter(up_down == "DOWN") %>%
+  arrange(log2FoldChange) %>%
+  slice_head(n = 10)
 
-# Bind top 10 genes dataframes using the bind_rows() column
-joined_top10 <- bind_rows(top10Genes, bot10Genes) %>%
-  mutate(up_down = if_else(log2FoldChange > 0, "UP", "DOWN")) %>%
+# Combine the results
+joined_top10 <- bind_rows(
+  top10Genes,
+  bot10Genes
+) %>%
   arrange(log2FoldChange)
+
 
 # To organize our bar plot, we can also extract the order of our organized genes
 order_joined <- joined_top10 %>% 
   dplyr::select(gene_id) %>% 
   pull()
 
-joined_top10 %>% 
-  ggplot(aes(x = gene_id, y = log2FoldChange, fill = up_down)) +
-  geom_errorbar(aes(ymin= log2FoldChange - lfcSE, ymax =log2FoldChange + lfcSE), width = 0.4) +
-  geom_col(color = "black", width = 0.8) +
-  scale_x_discrete(limits = order_joined) +
-  coord_flip()+ 
-  labs(y = "log2(FC)", x= "Gene ID", fill = "Regulation") +
-  geom_hline(yintercept = 0) +
-  theme_light() +
-  scale_y_continuous(limits = c(-15,15), breaks = seq(-15, 15, 5), expand = c(0,0)) +
-  scale_fill_manual(values = c("#FE99A9", "#94B3FF")) +
+top10_plot <- ggplot(
+  joined_top10,
+  aes(
+    x = reorder(gene_id, log2FoldChange),
+    y = log2FoldChange,
+    fill = up_down
+  )
+) +
+  
+  geom_col(width = 0.7) +
+  
+  geom_errorbar(
+    aes(
+      ymin = log2FoldChange - lfcSE,
+      ymax = log2FoldChange + lfcSE
+    ),
+    width = 0.2,
+    linewidth = 0.4
+  ) +
+  
+  geom_hline(
+    yintercept = 0,
+    color = "black",
+    linewidth = 0.5
+  ) +
+  
+  coord_flip() +
+  
+  scale_fill_manual(
+    values = c("#FE99A9", "#94B3FF"),
+    breaks = c("UP", "DOWN"),
+    labels = c("Upregulated", "Downregulated")
+  ) +
+  
+  labs(
+    x = "Gene",
+    y = expression(log[2](" fold change")),
+    fill = "Regulation"
+  ) +
+  
+  theme_classic(base_size = 12) +
+  
   theme(
-    panel.border = element_rect(color = "black"),
-    panel.grid = element_line(colour = "white"),
-    axis.text = element_text(colour = "black"))
+    axis.text.y = element_text(
+      color = "black",
+      size = 10
+    ),
+    axis.text.x = element_text(
+      color = "black",
+      size = 11
+    ),
+    axis.title = element_text(
+      face = "bold",
+      size = 13
+    ),
+    legend.title = element_text(face = "bold"),
+    legend.position = "top",
+    panel.grid.major.x = element_line(
+      color = "grey92",
+      linewidth = 0.3
+    )
+  )
 
-# topGO visualization with upregulated genes ---------------------------------------
+top10_plot
+
+ggsave(
+  "figure/Figure2B_top10_gene.png",
+  plot = top10_plot,
+  width = 8,
+  height = 6,
+  dpi = 600,
+  bg = "white"
+)
+
+# Load GO enrichment results -------------------------------------
+
 up_GO <- read_csv("output_dataset/GO_infection_up.csv")
 
-#Filtering for significant GO terms
+down_GO <- read_csv("output_dataset/GO_infection_down.csv")
+
+# Retrieve full GO term names
+up_GO$Term <- unname(
+  AnnotationDbi::mapIds(
+    GO.db,
+    keys = up_GO$GO.ID,
+    column = "TERM",
+    keytype = "GOID",
+    multiVals = "first"
+  )
+)
+
+down_GO$Term <- unname(
+  AnnotationDbi::mapIds(
+    GO.db,
+    keys = down_GO$GO.ID,
+    column = "TERM",
+    keytype = "GOID",
+    multiVals = "first"
+  )
+)
+
+# Filter and select the top 10 enriched GO terms
 up_GO_filtered <- up_GO %>%
-  mutate(GeneRatio = Significant/Annotated, weight01 = as.numeric(weight01)) %>%
-  filter(weight01 <= 0.05) %>%
-  head(n = 20)
+  mutate(
+    GeneRatio = Significant / Annotated,
+    weight01 = as.numeric(gsub("<\\s*", "", weight01))
+  ) %>%
+  filter(weight01 < 0.05) %>%
+  arrange(weight01) %>%
+  slice_head(n = 10)
 
-up_GO_filtered_arranged <- up_GO_filtered %>% 
-  arrange(GeneRatio) %>%
-  mutate(Term = factor(Term))
-
-order_term <- up_GO_filtered_arranged %>% 
-  pull(Term)
-
-#Visualizing upregulated GO terms in asymptomatic vs healthy patients
-up_GO_filtered_arranged %>% 
-  ggplot(aes(x= Term, y = GeneRatio, colour = weight01)) +
-  geom_col(width = 0.05) +
-  geom_point(size = 3) +
-  coord_flip() +
-  scale_x_discrete(limits = order_term) + 
-  scale_colour_gradient(low = "red", high = "blue")
-
-#Do the same for downregulated genes
-down_GO <- read_csv("output_dataset/GO_infection_up.csv")
-
-#Filtering for significant GO terms
 down_GO_filtered <- down_GO %>%
-  mutate(GeneRatio = Significant/Annotated, weight01 = as.numeric(weight01)) %>%
-  filter(weight01 <= 0.05) %>%
-  head(n = 20)
+  mutate(
+    GeneRatio = Significant / Annotated,
+    weight01 = as.numeric(gsub("<\\s*", "", weight01))
+  ) %>%
+  filter(weight01 < 0.05) %>%
+  arrange(weight01) %>%
+  slice_head(n = 10)
 
-down_GO_filtered_arranged <- down_GO_filtered %>% 
-  arrange(GeneRatio) %>%
-  mutate(Term = factor(Term))
+p_limits <- range(
+  c(up_GO_filtered$weight01,
+    down_GO_filtered$weight01),
+  finite = TRUE
+)
 
-order_term <- down_GO_filtered_arranged %>% 
-  pull(Term)
+count_limits <- c(
+  0,
+  max(up_GO_filtered$Significant,
+      down_GO_filtered$Significant)
+)
 
-#Visualizing upregulated GO terms in asymptomatic vs healthy patients
-down_GO_filtered_arranged %>% 
-  ggplot(aes(x= Term, y = GeneRatio, colour = weight01)) +
-  geom_col(width = 0.05) +
-  geom_point(size = 3) +
+# Visualizing upregulated and downregulated GO terms in asymptomatic vs healthy patients
+up_GO_plot <- ggplot(
+  up_GO_filtered,
+  aes(x = reorder(Term, GeneRatio), y = GeneRatio)
+) +
+  geom_segment(
+    aes(
+      xend = reorder(Term, GeneRatio),
+      y = 0,
+      yend = GeneRatio,
+      color = weight01
+    ),
+    linewidth = 1
+  ) +
+  geom_point(
+    aes(color = weight01, size = Significant)
+  ) +
   coord_flip() +
-  scale_x_discrete(limits = order_term) + 
-  scale_colour_gradient(low = "red", high = "blue")
+  scale_x_discrete(
+    labels = function(x) stringr::str_wrap(x, width = 35)
+  ) +
+  scale_y_continuous(
+    labels = scales::label_percent(),
+    breaks = seq(0, 1, 0.2),
+    limits = c(0, 1),
+    expand = expansion(mult = c(0, 0.05))
+  ) +
+  scale_color_gradient(
+    low = "#6A1B4D",
+    high = "#E8B9C8",
+    trans = "log10",
+    limits = p_limits,
+    labels = scales::label_scientific(),
+    name = "Nominal GO\np-value"
+  ) +
+  scale_size_continuous(
+    range = c(3, 7),
+    limits = count_limits
+  ) +
+  labs(
+    title = "Enrichment among upregulated genes",
+    x = NULL,
+    y = "DEGs per GO term",
+    size = "Number of DEGs"
+  ) +
+  theme_classic(base_size = 12) +
+  theme(
+    axis.title = element_text(face = "bold"),
+    axis.text = element_text(color = "black"),
+    axis.text.y = element_text(size = 10),
+    plot.title = element_text(face = "bold", size = 13),
+    legend.title = element_text(face = "bold"),
+    panel.grid.major.x = element_line(
+      color = "grey90",
+      linewidth = 0.3
+    )
+  )
+
+up_GO_plot
+
+
+down_GO_plot <- ggplot(
+  down_GO_filtered,
+  aes(x = reorder(Term, GeneRatio), y = GeneRatio)
+) +
+  geom_segment(
+    aes(
+      xend = reorder(Term, GeneRatio),
+      y = 0,
+      yend = GeneRatio,
+      color = weight01
+    ),
+    linewidth = 1
+  ) +
+  geom_point(
+    aes(color = weight01, size = Significant)
+  ) +
+  coord_flip() +
+  scale_x_discrete(
+    labels = function(x) stringr::str_wrap(x, width = 35)
+  ) +
+  scale_y_continuous(
+    labels = scales::label_percent(),
+    breaks = seq(0, 1, 0.2),
+    limits = c(0, 1),
+    expand = expansion(mult = c(0, 0.05))
+  ) +
+  scale_color_gradient(
+    low = "#24476B",
+    high = "#BDD7E7",
+    trans = "log10",
+    limits = p_limits,
+    labels = scales::label_scientific(),
+    name = "Nominal GO\np-value"
+  ) +
+  scale_size_continuous(
+    range = c(3, 7),
+    limits = count_limits
+  ) +
+  labs(
+    title = "Enrichment among downregulated genes",
+    x = NULL,
+    y = "DEGs per GO term",
+    size = "Number of DEGs"
+  ) +
+  theme_classic(base_size = 12) +
+  theme(
+    axis.title = element_text(face = "bold"),
+    axis.text = element_text(color = "black"),
+    axis.text.y = element_text(size = 10),
+    plot.title = element_text(face = "bold", size = 13),
+    legend.title = element_text(face = "bold"),
+    panel.grid.major.x = element_line(
+      color = "grey90",
+      linewidth = 0.3
+    )
+  )
+
+down_GO_plot
+
+# Save both plots
+ggsave(
+  "figure/Figure2C_GO_up.png",
+  plot = up_GO_plot,
+  width = 8,
+  height = 6,
+  bg = "white"
+)
+
+ggsave(
+  "figure/Figure2D_GO_down.png",
+  plot = down_GO_plot,
+  width = 8,
+  height = 6,
+  bg = "white"
+)
+
+
