@@ -3,6 +3,8 @@ library(org.Hs.eg.db)
 library(topGO)
 library(tidyverse)
 library(DESeq2)
+library(AnnotationDbi)
+
 
 # Comparison between female infectious status ----------------------------------
 
@@ -547,5 +549,319 @@ ggsave("figure/down_GO_generatio.jpeg",
        width = 15,
        height = 8)
 
+# Figure 5: Gene-level analysis of selected GO terms
+
+selected_pathways <- GO_comparison %>%
+  filter(
+    grepl(
+      "innate immune response in mucosa|antimicrobial humoral|regulation of type I interferon production|response to virus|interleukin-27|negative regulation of type II interferon production|activated T cell proliferation",
+      Term,
+      ignore.case = TRUE
+    )
+  ) %>%
+  dplyr::select(GO.ID, Term, direction) %>%
+  distinct()
+
+print(selected_pathways)
 
 
+GO_gene_mapping <- AnnotationDbi::select(
+  org.Hs.eg.db,
+  keys = unique(selected_pathways$GO.ID),
+  columns = c("SYMBOL", "ONTOLOGYALL"),
+  keytype = "GOALL"
+) %>%
+  filter(
+    ONTOLOGYALL == "BP",
+    !is.na(SYMBOL)
+  ) %>%
+  dplyr::select(GOALL, SYMBOL) %>%
+  distinct()
+
+pathway_genes <- GO_gene_mapping %>%
+  inner_join(
+    selected_pathways,
+    by = c("GOALL" = "GO.ID")
+  ) %>%
+  dplyr::rename(gene_id = SYMBOL) %>%
+  distinct()
+
+View(pathway_genes)
+
+dds_female <- readRDS("output_dataset/dds_female_infection.rds")
+dds_male <- readRDS("output_dataset/dds_male_infection.rds")
+
+res_female <- results(
+  dds_female,
+  contrast = c("infection_status", "asymptomatic", "uninfected")
+) %>%
+  as.data.frame() %>%
+  rownames_to_column("gene_id") %>%
+  mutate(sex = "Female")
+
+res_male <- results(
+  dds_male,
+  contrast = c("infection_status", "asymptomatic", "uninfected")
+) %>%
+  as.data.frame() %>%
+  rownames_to_column("gene_id") %>%
+  mutate(sex = "Male")
+
+all_res <- bind_rows(res_female, res_male)
+
+pathway_DEGs <- pathway_genes %>%
+  inner_join(
+    all_res,
+    by = "gene_id",
+    relationship = "many-to-many"
+  ) %>%
+  filter(
+    !is.na(padj),
+    padj <= 0.05,
+    (direction == "Up" & log2FoldChange > 0) |
+      (direction == "Down" & log2FoldChange < 0)
+  ) %>%
+  dplyr::select(
+    GOALL,
+    Term,
+    direction,
+    gene_id,
+    sex,
+    log2FoldChange,
+    padj
+  ) %>%
+  distinct() %>%
+  arrange(Term, sex, padj)
+
+View(pathway_DEGs)
+write.csv(
+  pathway_DEGs,
+  "output_dataset/selected_GO_associated_DEGs.csv",
+  row.names = FALSE
+)
+
+pathway_gene_counts <- pathway_DEGs %>%
+  group_by(Term, direction, sex) %>%
+  summarise(
+    DEG_count = n_distinct(gene_id),
+    .groups = "drop"
+  )
+
+print(pathway_gene_counts, n = Inf)
+
+
+mucosa_genes <- pathway_DEGs %>%
+  filter(
+    Term == "innate immune response in mucosa",
+    direction == "Up"
+  ) %>%
+  arrange(padj)
+
+print(mucosa_genes)
+
+interferon_genes <- pathway_DEGs %>%
+  filter(
+    Term == "regulation of type I interferon production",
+    direction == "Up"
+  ) %>%
+  arrange(padj)
+
+print(interferon_genes)
+
+
+antiviral_genes <- pathway_DEGs %>%
+  filter(
+    Term == "response to virus",
+    direction == "Down"
+  ) %>%
+  arrange(padj)
+
+print(antiviral_genes)
+
+pathway_overlap <- pathway_DEGs %>%
+  group_by(Term, direction) %>%
+  summarise(
+    Female_only = length(setdiff(
+      gene_id[sex == "Female"],
+      gene_id[sex == "Male"]
+    )),
+    
+    Male_only = length(setdiff(
+      gene_id[sex == "Male"],
+      gene_id[sex == "Female"]
+    )),
+    
+    Shared = length(intersect(
+      gene_id[sex == "Female"],
+      gene_id[sex == "Male"]
+    )),
+    
+    .groups = "drop"
+  )
+
+print(pathway_overlap, n = Inf)
+
+# Visualization --------------------------------------------------
+
+# Load DESeq2 object containing all 16 samples
+dds <- readRDS("output_dataset/dds_infection.rds")
+
+# Variance-stabilizing transformation
+vsd <- assay(vst(dds, blind = FALSE))
+
+# Load metadata
+metadata <- as.data.frame(colData(dds))
+
+# Panel A
+mucosa_gene_names <- unique(mucosa_genes$gene_id)
+
+# Panel B
+interferon_gene_names <- unique(interferon_genes$gene_id)
+
+# Select the top 15 female DEGs
+top_antiviral <- antiviral_genes %>%
+  filter(sex == "Female") %>%
+  arrange(padj) %>%
+  slice_head(n = 15) %>%
+  pull(gene_id)
+
+# Additional biologically relevant genes
+additional_antiviral <- c(
+  "IFITM1", "IFITM2", "IFITM3",
+  "IRF3", "CREBZF"
+)
+
+# Combine the selected genes
+antiviral_gene_names <- unique(c(
+  top_antiviral,
+  additional_antiviral
+))
+
+length(mucosa_gene_names)
+length(interferon_gene_names)
+length(antiviral_gene_names)
+
+
+metadata <- metadata %>%
+  mutate(
+    sex = factor(
+      sex,
+      levels = c("female", "male")
+    ),
+    infection_status = factor(
+      infection_status,
+      levels = c("uninfected", "asymptomatic")
+    )
+  )
+
+sample_order <- rownames(metadata)[
+  order(metadata$sex, metadata$infection_status)
+]
+
+vsd <- vsd[, sample_order, drop = FALSE]
+
+annotation_col <- data.frame(
+  Sex = metadata[sample_order, "sex"],
+  Infection = metadata[sample_order, "infection_status"]
+)
+
+rownames(annotation_col) <- sample_order
+
+annotation_colors <- list(
+  Sex = c(
+    female = "#CC79A7",
+    male = "#0072B2"
+  ),
+  Infection = c(
+    uninfected = "#66C2A5",
+    asymptomatic = "#F4B183"
+  )
+)
+
+heatmap_colors <- colorRampPalette(
+  c("#2166AC", "#F7F7F7", "#B2182B")
+)(100)
+
+heatmap_breaks <- seq(-2.5, 2.5, length.out = 101)
+
+
+make_pathway_heatmap <- function(gene_names, plot_title) {
+  
+  # Retain genes present in the expression matrix
+  gene_names <- intersect(gene_names, rownames(vsd))
+  
+  # Extract expression values
+  expression_matrix <- vsd[gene_names, , drop = FALSE]
+  
+  # Calculate row-wise Z-scores
+  Z <- t(scale(t(expression_matrix)))
+  
+  # Remove rows with undefined Z-scores
+  Z <- Z[apply(Z, 1, function(x) all(is.finite(x))), ,
+         drop = FALSE]
+  
+  # Generate heatmap
+  pheatmap(
+    Z,
+    main = plot_title,
+    
+    color = heatmap_colors,
+    breaks = heatmap_breaks,
+    
+    annotation_col = annotation_col,
+    annotation_colors = annotation_colors,
+    
+    cluster_rows = TRUE,
+    cluster_cols = FALSE,
+    
+    gaps_col = c(4, 8, 12),
+    
+    show_rownames = TRUE,
+    show_colnames = FALSE,
+    
+    fontsize = 11,
+    fontsize_row = 11,
+    
+    border_color = NA,
+    
+    legend_breaks = c(-2.5, -1, 0, 1, 2.5),
+    legend_labels = c("≤ -2.5", "-1", "0", "1", "≥ 2.5")
+  )
+}
+
+mucosa_heatmap <- make_pathway_heatmap(
+  mucosa_gene_names,
+  "Innate immune response in mucosa"
+)
+
+interferon_heatmap <- make_pathway_heatmap(
+  interferon_gene_names,
+  "Regulation of type I interferon production"
+)
+
+antiviral_heatmap <- make_pathway_heatmap(
+  antiviral_gene_names,
+  "Response to virus"
+)
+
+
+ggsave(
+  "figure/Figure5A_mucosa_heatmap.png",
+  mucosa_heatmap$gtable,
+  width = 8,
+  height = 4
+)
+
+ggsave(
+  "figure/Figure5B_interferon_heatmap.png",
+  interferon_heatmap$gtable,
+  width = 8,
+  height = 6
+)
+
+ggsave(
+  "figure/Figure5C_antiviral_heatmap.png",
+  antiviral_heatmap$gtable,
+  width = 8,
+  height = 6
+)

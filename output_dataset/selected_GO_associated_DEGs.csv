@@ -1,0 +1,166 @@
+"GOALL","Term","direction","gene_id","sex","log2FoldChange","padj"
+"GO:0050798","activated T cell proliferation","Down","HMGB1","Female",-1.599063544173,7.60815096436908e-06
+"GO:0050798","activated T cell proliferation","Down","PRNP","Female",-1.15926880956236,0.000235952201880709
+"GO:0050798","activated T cell proliferation","Down","TNFSF9","Female",-1.65927652910017,0.000400199531289351
+"GO:0050798","activated T cell proliferation","Down","LAPTM5","Female",-1.07473960167246,0.00280387766801581
+"GO:0050798","activated T cell proliferation","Down","ICOSLG","Female",-0.964758450980292,0.00374340531548148
+"GO:0050798","activated T cell proliferation","Down","IL23A","Female",-1.24604289298115,0.00548847805570672
+"GO:0050798","activated T cell proliferation","Down","RPS3","Female",-0.577617967352188,0.0211246117995016
+"GO:0050798","activated T cell proliferation","Down","BTN3A1","Female",-0.753687544543232,0.0401825236444141
+"GO:0050798","activated T cell proliferation","Down","BTN3A1","Male",-1.49118318810268,0.00678049859715498
+"GO:0050798","activated T cell proliferation","Down","HMGB1","Male",-1.41569054731375,0.028624608419996
+"GO:0050798","activated T cell proliferation","Down","PRNP","Male",-0.770367438947589,0.0449243258949699
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Down","RPL30","Female",-1.75187515169322,4.74538744659295e-18
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Up","H2BC7","Female",4.43440633990148,4.60429504378508e-11
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Up","H2BC10","Female",3.87097811598417,5.49392967732408e-10
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Up","H2BC6","Female",4.12491287615941,6.65447347206794e-08
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Down","HMGN2","Female",-1.53196656090768,3.92314312186024e-07
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Down","FAU","Female",-1.30444953357289,1.42905812137222e-06
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Up","H2BC4","Female",2.44142090120759,2.48446018030888e-06
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Up","PPBP","Female",2.23175159928005,3.27996453539946e-05
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Down","S100A12","Female",-1.81354881806092,6.02498737563684e-05
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Down","CCL20","Female",-3.68700074697388,0.000241174197155656
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Down","RPL39","Female",-1.23758494322848,0.00044274537243405
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Up","H2BC8","Female",2.2711520282559,0.000666207068920838
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Down","LGALS3","Female",-0.990990858617965,0.000708891858150618
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Down","CXCL2","Female",-2.98221616082097,0.00136666651153079
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Down","GAPDH","Female",-0.983938371079373,0.00181737243177314
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Down","CCL3L1","Female",-2.61438743045812,0.00313783503662991
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Down","S100A9","Female",-1.87845701007404,0.00351305777243699
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Down","TOR2A","Female",-0.914869278315439,0.00390410603975344
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Up","CXCL10","Female",3.10144117582242,0.0046010896869105
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Up","LEAP2","Female",2.93976713121201,0.00586803170102901
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Up","PF4V1","Female",2.48075513639906,0.00832243594373261
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Up","H2BC12","Female",1.16461927409782,0.00836013872732633
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Down","CXCL8","Female",-4.07186459787789,0.0149476043598778
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Down","RPS19","Female",-0.572502536602149,0.0168857729686552
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Up","H2BC11","Female",1.37319292494218,0.0212536796320477
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Down","DEFA3","Female",-2.34320695265791,0.0222787634273234
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Down","GNLY","Female",-1.15321651733859,0.0227537628060041
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Up","H2BC12L","Female",1.82697952527298,0.0235358480389548
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Up","H2BC8","Male",4.66571237194349,1.56004963911095e-16
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Up","H2BC7","Male",5.59515393217472,1.88234342554415e-09
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Up","H2BC10","Male",8.61090525482235,7.50582452353866e-09
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Up","H2BC4","Male",3.33886161774756,3.80261892628198e-08
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Up","H2BC6","Male",5.77064801451785,2.03863703146642e-06
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Up","H2BC12L","Male",3.0989535715709,8.31978269703174e-05
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Up","PPBP","Male",2.75299229533992,0.000420634466318857
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Up","H2BC12","Male",1.70969502267149,0.0012690281553295
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Up","H2BC11","Male",1.98887181722962,0.0013570936359097
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Up","PF4V1","Male",2.61108178847035,0.00484406378406152
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Up","CXCL2","Male",3.93073357545855,0.00958800112303673
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Up","H2BC21","Male",1.56697915452798,0.0123764737754869
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Up","PF4","Male",2.35156947370355,0.0195463894740059
+"GO:0061844","antimicrobial humoral immune response mediated by antimicrobial peptide","Up","ADM","Male",3.46679442347775,0.0202239857673387
+"GO:0002227","innate immune response in mucosa","Up","H2BC7","Female",4.43440633990148,4.60429504378508e-11
+"GO:0002227","innate immune response in mucosa","Up","H2BC10","Female",3.87097811598417,5.49392967732408e-10
+"GO:0002227","innate immune response in mucosa","Up","H2BC6","Female",4.12491287615941,6.65447347206794e-08
+"GO:0002227","innate immune response in mucosa","Up","H2BC4","Female",2.44142090120759,2.48446018030888e-06
+"GO:0002227","innate immune response in mucosa","Up","H2BC8","Female",2.2711520282559,0.000666207068920838
+"GO:0002227","innate immune response in mucosa","Up","H2BC12","Female",1.16461927409782,0.00836013872732633
+"GO:0002227","innate immune response in mucosa","Up","H2BC11","Female",1.37319292494218,0.0212536796320477
+"GO:0002227","innate immune response in mucosa","Up","H2BC12L","Female",1.82697952527298,0.0235358480389548
+"GO:0002227","innate immune response in mucosa","Up","H2BC8","Male",4.66571237194349,1.56004963911095e-16
+"GO:0002227","innate immune response in mucosa","Up","H2BC7","Male",5.59515393217472,1.88234342554415e-09
+"GO:0002227","innate immune response in mucosa","Up","H2BC10","Male",8.61090525482235,7.50582452353866e-09
+"GO:0002227","innate immune response in mucosa","Up","H2BC4","Male",3.33886161774756,3.80261892628198e-08
+"GO:0002227","innate immune response in mucosa","Up","H2BC6","Male",5.77064801451785,2.03863703146642e-06
+"GO:0002227","innate immune response in mucosa","Up","H2BC12L","Male",3.0989535715709,8.31978269703174e-05
+"GO:0002227","innate immune response in mucosa","Up","H2BC12","Male",1.70969502267149,0.0012690281553295
+"GO:0002227","innate immune response in mucosa","Up","H2BC11","Male",1.98887181722962,0.0013570936359097
+"GO:0002227","innate immune response in mucosa","Up","H2BC21","Male",1.56697915452798,0.0123764737754869
+"GO:0070106","interleukin-27-mediated signaling pathway","Up","OAS1","Female",1.42907912665351,0.000135038805755479
+"GO:0070106","interleukin-27-mediated signaling pathway","Up","OAS3","Female",1.41046259339945,0.000221374692251379
+"GO:0070106","interleukin-27-mediated signaling pathway","Up","OAS2","Female",1.35884403037988,0.000591945292879563
+"GO:0070106","interleukin-27-mediated signaling pathway","Up","STAT1","Female",0.88834584225078,0.0206516556937374
+"GO:0032689","negative regulation of type II interferon production","Down","HMGB1","Female",-1.599063544173,7.60815096436908e-06
+"GO:0032689","negative regulation of type II interferon production","Down","PRNP","Female",-1.15926880956236,0.000235952201880709
+"GO:0032689","negative regulation of type II interferon production","Down","ZC3H12A","Female",-2.21911678882084,0.00177600683896151
+"GO:0032689","negative regulation of type II interferon production","Down","LAPTM5","Female",-1.07473960167246,0.00280387766801581
+"GO:0032689","negative regulation of type II interferon production","Down","ZNF683","Female",-2.13491905852796,0.0116380220021722
+"GO:0032689","negative regulation of type II interferon production","Down","DDIT3","Female",-1.91469877803708,0.0322612028704071
+"GO:0032689","negative regulation of type II interferon production","Down","HMGB1","Male",-1.41569054731375,0.028624608419996
+"GO:0032689","negative regulation of type II interferon production","Down","PRNP","Male",-0.770367438947589,0.0449243258949699
+"GO:0032479","regulation of type I interferon production","Up","TRIM56","Female",0.908772083077468,1.99080449648571e-06
+"GO:0032479","regulation of type I interferon production","Up","TRAF3","Female",1.45537171449611,7.54579126905169e-05
+"GO:0032479","regulation of type I interferon production","Up","OAS1","Female",1.42907912665351,0.000135038805755479
+"GO:0032479","regulation of type I interferon production","Up","PTPRS","Female",1.63745162214411,0.000155926318572047
+"GO:0032479","regulation of type I interferon production","Up","OAS3","Female",1.41046259339945,0.000221374692251379
+"GO:0032479","regulation of type I interferon production","Up","OAS2","Female",1.35884403037988,0.000591945292879563
+"GO:0032479","regulation of type I interferon production","Up","KLHL22","Female",0.869878933289754,0.00228134306280911
+"GO:0032479","regulation of type I interferon production","Up","TLR7","Female",1.60946689589075,0.0023096328655539
+"GO:0032479","regulation of type I interferon production","Up","POLA1","Female",1.12775788797938,0.00785423997542571
+"GO:0032479","regulation of type I interferon production","Up","DTX4","Female",1.18957296824173,0.00903154486695035
+"GO:0032479","regulation of type I interferon production","Up","STAT1","Female",0.88834584225078,0.0206516556937374
+"GO:0032479","regulation of type I interferon production","Up","TLR8","Female",1.25467982339139,0.0243011574758647
+"GO:0032479","regulation of type I interferon production","Up","MAVS","Female",0.609731141101747,0.027113397671177
+"GO:0032479","regulation of type I interferon production","Up","IKBKE","Female",0.613659315039892,0.0273075335242558
+"GO:0032479","regulation of type I interferon production","Up","POLR3A","Female",0.6697823550006,0.0335946391835474
+"GO:0032479","regulation of type I interferon production","Up","MIR26B","Female",3.03362626936935,0.0372982776010826
+"GO:0032479","regulation of type I interferon production","Up","TRIM21","Female",0.799264502827106,0.0415999642588564
+"GO:0032479","regulation of type I interferon production","Up","MIR26B","Male",4.56968358108141,0.0161809531196052
+"GO:0032479","regulation of type I interferon production","Up","TLR9","Male",2.39226487810018,0.0268235419175275
+"GO:0032479","regulation of type I interferon production","Up","SIRPA","Male",1.37077849946076,0.0282519484266194
+"GO:0009615","response to virus","Down","HSP90AA1","Female",-1.97629790564137,1.2247387831864e-14
+"GO:0009615","response to virus","Down","TPT1","Female",-1.51155505444479,5.49775658532322e-14
+"GO:0009615","response to virus","Down","HIF1A","Female",-2.41454146946046,1.38004308393188e-11
+"GO:0009615","response to virus","Down","RPS15A","Female",-1.29049693066146,8.56848699296815e-10
+"GO:0009615","response to virus","Down","DDX3X","Female",-1.95474385922247,1.73075495935812e-09
+"GO:0009615","response to virus","Down","SELENOK","Female",-2.22848625199525,2.94394683006535e-09
+"GO:0009615","response to virus","Down","DDX21","Female",-1.79903520807293,3.23568583796314e-09
+"GO:0009615","response to virus","Down","TICAM1","Female",-1.58184048282365,6.98371745650168e-06
+"GO:0009615","response to virus","Down","AUP1","Female",-0.803154425147803,7.31983544355041e-06
+"GO:0009615","response to virus","Down","APOBEC3B","Female",-3.59692530677707,8.25657213038702e-06
+"GO:0009615","response to virus","Down","SMARCA5","Female",-1.29851242494852,1.45889734264845e-05
+"GO:0009615","response to virus","Down","LAMTOR5","Female",-1.60362276860863,2.42315719124154e-05
+"GO:0009615","response to virus","Down","HES1","Female",-2.41286664473571,2.49486148860549e-05
+"GO:0009615","response to virus","Down","NLRP3","Female",-1.68761414822191,3.79461771768787e-05
+"GO:0009615","response to virus","Down","ABCF3","Female",-1.0203552995166,4.58829476221373e-05
+"GO:0009615","response to virus","Down","IL6","Female",-3.0706983712902,4.87245689616649e-05
+"GO:0009615","response to virus","Down","RIOK3","Female",-1.15367568369243,5.00903366559416e-05
+"GO:0009615","response to virus","Down","PSMA2","Female",-1.31812612947984,5.91249104769086e-05
+"GO:0009615","response to virus","Down","EEF1G","Female",-0.781704815579775,0.00011341707763797
+"GO:0009615","response to virus","Down","IL12A","Female",-2.36803999616637,0.000125305778693532
+"GO:0009615","response to virus","Down","GTF2F1","Female",-1.26271102734081,0.000198353921675263
+"GO:0009615","response to virus","Down","PHB2","Female",-0.743627619839273,0.000506813053394057
+"GO:0009615","response to virus","Down","LSM14A","Female",-1.93641078812148,0.000758023938075319
+"GO:0009615","response to virus","Down","SHFL","Female",-0.86311937550369,0.000776423963700039
+"GO:0009615","response to virus","Down","RELA","Female",-1.25530027035882,0.000823112803086272
+"GO:0009615","response to virus","Down","SAP30BP","Female",-0.973335863267426,0.0011237442818159
+"GO:0009615","response to virus","Down","GBP5","Female",-1.38609461223298,0.00128389534059468
+"GO:0009615","response to virus","Down","ZC3H12A","Female",-2.21911678882084,0.00177600683896151
+"GO:0009615","response to virus","Down","BCL3","Female",-1.95654584350083,0.00215677746956967
+"GO:0009615","response to virus","Down","IVNS1ABP","Female",-1.18884100892064,0.00238766433871599
+"GO:0009615","response to virus","Down","TRIM13","Female",-0.84806167311154,0.00247119562449047
+"GO:0009615","response to virus","Down","TNFAIP3","Female",-1.81941109153878,0.00281313226675948
+"GO:0009615","response to virus","Down","FOSL1","Female",-2.51379167037422,0.00300457206583673
+"GO:0009615","response to virus","Down","NDUFAF4","Female",-1.6643033920913,0.00326155836541898
+"GO:0009615","response to virus","Down","PRKRA","Female",-0.818798330048482,0.00379998152836737
+"GO:0009615","response to virus","Down","CFL1","Female",-0.768910528888362,0.00384010786975285
+"GO:0009615","response to virus","Down","CHUK","Female",-0.998619175674524,0.00384932139210211
+"GO:0009615","response to virus","Down","IL1B","Female",-2.20769150015927,0.00459762886380654
+"GO:0009615","response to virus","Down","IL23A","Female",-1.24604289298115,0.00548847805570672
+"GO:0009615","response to virus","Down","AIMP1","Female",-1.03194335846156,0.00622034530328702
+"GO:0009615","response to virus","Down","BAX","Female",-0.747733311503453,0.00799408706910482
+"GO:0009615","response to virus","Down","IFITM1","Female",-1.38091056179635,0.00876232911747361
+"GO:0009615","response to virus","Down","ARF1","Female",-0.999625728865073,0.0101608979462493
+"GO:0009615","response to virus","Down","IFITM3","Female",-1.77094984533684,0.0107327201020772
+"GO:0009615","response to virus","Down","POLR3D","Female",-0.928940555371674,0.0153361317324375
+"GO:0009615","response to virus","Down","YJU2B","Female",-0.64512779073958,0.0164243847626533
+"GO:0009615","response to virus","Down","PMAIP1","Female",-2.0018017913676,0.0193971790544558
+"GO:0009615","response to virus","Down","CREBZF","Female",-0.736482781844258,0.0194303297904805
+"GO:0009615","response to virus","Down","IRF3","Female",-0.555017984647656,0.0197110223866553
+"GO:0009615","response to virus","Down","ILF3","Female",-0.681798105471999,0.0203366269795497
+"GO:0009615","response to virus","Down","MLKL","Female",-0.667698140365438,0.0207239273779207
+"GO:0009615","response to virus","Down","IFITM2","Female",-2.91675111402747,0.0208902876549829
+"GO:0009615","response to virus","Down","DEFA3","Female",-2.34320695265791,0.0222787634273234
+"GO:0009615","response to virus","Down","PCBP2","Female",-0.510744699900435,0.0263301668098845
+"GO:0009615","response to virus","Down","CD37","Female",-0.750137633928012,0.0264941818965345
+"GO:0009615","response to virus","Down","GBP2","Female",-0.874706899030545,0.0272525526197868
+"GO:0009615","response to virus","Down","IFNG","Female",-1.94409210352147,0.0301406989615068
+"GO:0009615","response to virus","Down","RNF7","Female",-0.81824241610301,0.0312828954059591
+"GO:0009615","response to virus","Down","TRIM11","Female",-0.624412797052119,0.0340499481849539
+"GO:0009615","response to virus","Down","RPSA","Female",-0.531857881957439,0.0421390371644415
+"GO:0009615","response to virus","Down","IFNGR2","Female",-1.43650683615304,0.0430363241215271
+"GO:0009615","response to virus","Down","SEC11A","Female",-0.638933811835828,0.0495730292310342
+"GO:0009615","response to virus","Down","CREBZF","Male",-1.46918327707949,0.0165019346929386
