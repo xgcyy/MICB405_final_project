@@ -481,7 +481,7 @@ make_generatio_plot <- function(data, plot_title) {
     
     labs(
       title = plot_title,
-      x = "GO Biological Pathways",
+      x = "GO Biological Process",
       y = "DEGs per GO term",
       fill = "Sex",
       shape = "Nominal enrichment"
