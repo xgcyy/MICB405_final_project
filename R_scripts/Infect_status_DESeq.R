@@ -89,79 +89,50 @@ write.csv(res_filtered,
 
 
 # Final report figures --------------------
-dds_combined <- DESeqDataSetFromMatrix(
-  countData = read_count,
-  colData = columns_data,
-  design = ~ sex + infection_status
-)
+dds_combined <- DESeqDataSetFromMatrix(countData = read_count,
+                                       colData = columns_data,
+                                       design = ~ sex + infection_status)
 
-dds_combined$sex <- relevel(
-  factor(dds_combined$sex),
-  ref = "female"
-)
+dds_combined$sex <- relevel(factor(dds_combined$sex), ref = "female")
 
-dds_combined$infection_status <- relevel(
-  factor(dds_combined$infection_status),
-  ref = "uninfected"
-)
+dds_combined$infection_status <- relevel(factor(dds_combined$infection_status),
+                                         ref = "uninfected")
 
 # Save the combined dss object
-saveRDS(
-  dds_combined,
-  "output_dataset/dds_combined.rds"
-)
+saveRDS(dds_combined, "output_dataset/dds_combined.rds")
 
 # PCA plot
 vsd <- vst(dds_combined, blind = TRUE)
 
-pca_data <- plotPCA(
-  vsd,
-  intgroup = c("sex", "infection_status"),
-  returnData = TRUE
-)
+pca_data <- plotPCA(vsd, intgroup = c("sex", "infection_status"), returnData = TRUE)
 
 percentVar <- round(100 * attr(pca_data, "percentVar"), 1)
-PCA_plot <- ggplot(
-  pca_data,
-  aes(
-    x = PC1,
-    y = PC2,
-    color = sex,
-    shape = infection_status
-  )
-) +
+PCA_plot <- ggplot(pca_data,
+                   aes(x = PC1, y = PC2, color = sex, shape = infection_status)) +
   geom_point(size = 4) +
   scale_color_manual(
     values = c(
       "female" = "#CC79A7",
-      "male" = "#0072B2"
-    ),
-    labels = c("female" = "Female", "male" = "Male")
-  ) +
+      "male" = "#0072B2"),
+    labels = c("female" = "Female", "male" = "Male")) +
   scale_shape_manual(
     values = c(
       "uninfected" = 16,
-      "asymptomatic" = 17
-    ),
+      "asymptomatic" = 17),
     labels = c(
       "uninfected" = "Uninfected",
-      "asymptomatic" = "Asymptomatic"
-    )
-  ) +
-  labs(
-    x = paste0("PC1 (", percentVar[1], "%)"),
-    y = paste0("PC2 (", percentVar[2], "%)"),
-    color = "Sex",
-    shape = "Infection status"
-  ) +
+      "asymptomatic" = "Asymptomatic")) +
+  labs(x = paste0("PC1 (", percentVar[1], "%)"),
+       y = paste0("PC2 (", percentVar[2], "%)"),
+       color = "Sex",
+       shape = "Infection status") +
   coord_equal() +
   theme_classic(base_size = 12) +
   theme(
     axis.title = element_text(face = "bold"),
     axis.text = element_text(color = "black", size = 11),
     legend.title = element_text(face = "bold"),
-    legend.position = "right"
-  )
+    legend.position = "right")
 
 PCA_plot
 
@@ -175,64 +146,50 @@ PCA_plot <- PCA_plot +
     fontface = "italic",
     box.padding = 0.5,
     point.padding = 0.5,
-    min.segment.length = 0
-  )
+    min.segment.length = 0)
 
 PCA_plot
 
-ggsave(
-  "figure/Figure1A_PCA.jpeg",
-  plot = PCA_plot,
-  width = 7,
-  height = 5,
-  bg = "white"
-)
+ggsave("figure/Figure1A_PCA.jpeg",
+       plot = PCA_plot,
+       width = 7,
+       height = 5,
+       bg = "white")
 
 
 # Sample-to-sample distance heatmap.
 sample_dists <- dist(t(assay(vsd)))
 sample_dist_matrix <- as.matrix(sample_dists)
 
-annotation_df <- data.frame(
-  Sex = vsd$sex,
-  Infection = vsd$infection_status,
-  row.names = colnames(vsd)
-)
+annotation_df <- data.frame(Sex = vsd$sex,
+                            Infection = vsd$infection_status,
+                            row.names = colnames(vsd))
 
 annotation_colors <- list(
-  Sex = c(
-    female = "#CC79A7",
-    male = "#0072B2"
-  ),
-  Infection = c(
-    uninfected = "#66C2A5",
-    asymptomatic = "#F4B183"
-  )
-)
+  Sex = c(female = "#CC79A7",
+          male = "#0072B2"),
+  Infection = c(uninfected = "#66C2A5",
+                asymptomatic = "#F4B183"))
 
-distance_heatmap <- pheatmap(
-  sample_dist_matrix,
-  clustering_distance_rows = sample_dists,
-  clustering_distance_cols = sample_dists,
-  clustering_method = "complete",
-  annotation_col = annotation_df,
-  annotation_row = annotation_df,
-  annotation_colors = annotation_colors,
-  color = colorRampPalette(
-    rev(brewer.pal(9, "Blues"))
-  )(100),
-  border_color = NA,
-  fontsize = 11,
-  fontsize_row = 9,
-  fontsize_col = 9,
-  angle_col = 45
-)
+distance_heatmap <- pheatmap(sample_dist_matrix,
+                             clustering_distance_rows = sample_dists,
+                             clustering_distance_cols = sample_dists,
+                             clustering_method = "complete",
+                             annotation_col = annotation_df,
+                             annotation_row = annotation_df,
+                             annotation_colors = annotation_colors,
+                             color = colorRampPalette(
+                               rev(brewer.pal(9, "Blues"))
+                             )(100),
+                             border_color = NA,
+                             fontsize = 11,
+                             fontsize_row = 9,
+                             fontsize_col = 9,
+                             angle_col = 45)
 
-ggsave(
-  "figure/Figure1B_sample_distance.jpeg",
-  plot = distance_heatmap$gtable,
-  width = 9,
-  height = 7,
-  bg = "white"
-)
+ggsave("figure/Figure1B_sample_distance.jpeg",
+       plot = distance_heatmap$gtable,
+       width = 9,
+       height = 7,
+       bg = "white")
 

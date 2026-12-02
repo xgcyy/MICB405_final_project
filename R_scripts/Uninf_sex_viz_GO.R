@@ -67,8 +67,7 @@ res_filtered <- res_filtered %>%
 up_GO_DEGs <- up_GO_genes %>%
   inner_join(
     res_filtered %>% filter(up_down == "UP"),
-    by = c("SYMBOL" = "gene_id")
-  )
+    by = c("SYMBOL" = "gene_id"))
 
 up_GO_DEGs %>%
   dplyr::select(SYMBOL, Term, log2FoldChange, padj)
@@ -80,16 +79,13 @@ gene_GO_groups <- up_GO_DEGs %>%
     GO_term = if_else(
       n_distinct(Term) > 1,
       "Multiple GO BP",
-      dplyr::first(Term)
-    ),
-    .groups = "drop"
-  )
+      dplyr::first(Term)),
+    .groups = "drop")
 
 deg_annotated <- res_filtered %>%
   left_join(
     gene_GO_groups,
-    by = c("gene_id" = "SYMBOL")
-  )
+    by = c("gene_id" = "SYMBOL"))
 
 # Colored volcano plot --> upregulated pathways highlighted
 labelled_vp <- deg_annotated |> 

@@ -22,27 +22,20 @@ dds = readRDS("output_dataset/dds_infection.rds")
 # Volcano plot ----------------------------------------------------
 
 # Extract complete DESeq2 results
-res_all <- results(
-  dds,
-  contrast = c(
-    "infection_status",
-    "asymptomatic",
-    "uninfected"
-  )
-) %>%
+res_all <- results( dds,
+                    contrast = c( "infection_status",
+                                  "asymptomatic",
+                                  "uninfected")) %>%
   as.data.frame() %>%
   rownames_to_column("gene_id")
 
 # Classify genes, where only significant genes will be labelled with Up or down
 res_all <- res_all %>%
   filter(!is.na(padj), !is.na(log2FoldChange)) %>%
-  mutate(
-    up_down = case_when(
-      padj < 0.05 & log2FoldChange > 1 ~ "UP",
-      padj < 0.05 & log2FoldChange < -1 ~ "DOWN",
-      TRUE ~ "NONE"
-    )
-  )
+  mutate(up_down = case_when(
+    padj < 0.05 & log2FoldChange > 1 ~ "UP",
+    padj < 0.05 & log2FoldChange < -1 ~ "DOWN",
+    TRUE ~ "NONE"))
 
 # biologically relevant genes
 genes_of_interest <- c(
@@ -66,32 +59,26 @@ genes_of_interest <- c(
 
 immune_genes <- res_all %>%
   filter(gene_id %in% genes_of_interest) %>%
-  dplyr::select(
-    gene_id,
-    log2FoldChange,
-    padj,
-    up_down
-  ) %>%
+  dplyr::select( gene_id,
+                 log2FoldChange,
+                 padj,
+                 up_down) %>%
   arrange(padj)
 
-regulation_colors <- c(
-  "UP" = "#C65D4A",
-  "DOWN" = "#457B9D",
-  "NONE" = "#D3D3D3"
-)
+regulation_colors <- c( "UP" = "#C65D4A",
+                        "DOWN" = "#457B9D",
+                        "NONE" = "#D3D3D3")
 
 genes_to_label <- c(
   "OAS1", "OAS2", "OAS3",
   "CXCL10", "SOCS1",
-  "TNFAIP3", "IL6", "IFI44"
-)
+  "TNFAIP3", "IL6", "IFI44")
 
 # Biologically relevant immune genes
 genes_to_label <- c(
   "OAS1", "OAS2", "OAS3",
   "CXCL10", "SOCS1",
-  "TNFAIP3", "IL6", "IFI44"
-)
+  "TNFAIP3", "IL6", "IFI44")
 
 # Three most upregulated genes
 top3_up <- res_all %>%
@@ -105,72 +92,40 @@ top3_down <- res_all %>%
 
 # Combine genes for labeling
 label_genes <- res_all %>%
-  filter(
-    gene_id %in% c(
-      genes_to_label,
-      top3_up$gene_id,
-      top3_down$gene_id
-    )
-  ) %>%
-  mutate(
-    Gene_category = case_when(
-      gene_id %in% genes_to_label ~ "Immune-related DEGs",
-      TRUE ~ "Largest fold changes"
-    )
-  )
+  filter( gene_id %in% c(genes_to_label,
+                         top3_up$gene_id,
+                         top3_down$gene_id)) %>%
+  mutate(Gene_category = case_when(gene_id %in% genes_to_label ~ "Immune-related DEGs",
+                                   TRUE ~ "Largest fold changes"))
 
 
-labelled_vp <- ggplot(
-  res_all,
-  aes(x = log2FoldChange,
-      y = -log10(pmax(padj, .Machine$double.xmin)))
-) +
-  
-  # Background genes
+labelled_vp <- ggplot(res_all,
+                      aes(x = log2FoldChange,
+                          y = -log10(pmax(padj, .Machine$double.xmin)))) +
   geom_point(
     data = res_all %>% filter(up_down == "NONE"),
     aes(color = up_down),
     size = 1.2,
-    alpha = 0.6
+    alpha = 0.6) +
+  geom_point(data = res_all %>% filter(up_down != "NONE"),
+             aes(color = up_down),
+             size = 1.5,
+             alpha = 0.8) +
+  geom_hline(yintercept = -log10(0.05),
+             linetype = "dashed",
+             color = "grey45",
+             linewidth = 0.5) +
+  geom_vline(xintercept = c(-1, 1),
+             linetype = "dashed",
+             color = "grey45",
+             linewidth = 0.5) +
+  geom_point(data = label_genes,
+             aes(fill = up_down,
+                 shape = Gene_category),
+             color = "black",
+             size = 3.5,
+             stroke = 0.7
   ) +
-  
-  # Upregulated and downregulated genes
-  geom_point(
-    data = res_all %>% filter(up_down != "NONE"),
-    aes(color = up_down),
-    size = 1.5,
-    alpha = 0.8
-  ) +
-  
-  # Adjusted p-value threshold
-  geom_hline(
-    yintercept = -log10(0.05),
-    linetype = "dashed",
-    color = "grey45",
-    linewidth = 0.5
-  ) +
-  
-  # Fold-change thresholds
-  geom_vline(
-    xintercept = c(-1, 1),
-    linetype = "dashed",
-    color = "grey45",
-    linewidth = 0.5
-  ) +
-  
-  # Highlight selected genes
-  geom_point(
-    data = label_genes,
-    aes(
-      fill = up_down,
-      shape = Gene_category
-    ),
-    color = "black",
-    size = 3.5,
-    stroke = 0.7
-  ) +
-  
-  # Gene labels
   geom_text_repel(
     data = label_genes,
     aes(label = gene_id),
@@ -183,78 +138,46 @@ labelled_vp <- ggplot(
     segment.color = "grey45",
     segment.size = 0.3,
     max.overlaps = Inf,
-    seed = 42
-  ) +
-  
-  # Regulation colours
+    seed = 42) +
   scale_color_manual(
     values = regulation_colors,
     breaks = c("UP", "DOWN", "NONE"),
     labels = c(
       "Upregulated",
       "Downregulated",
-      "Non-statistically significant genes"
-    )
-  ) +
-  
-  scale_fill_manual(
-    values = regulation_colors,
-    guide = "none"
-  ) +
-  
-  # Shapes for selected genes
-  scale_shape_manual(
-    values = c(
-      "Immune-related DEGs" = 21,
-      "Largest fold changes" = 23
-    ),
-    breaks = c(
-      "Immune-related DEGs",
-      "Largest fold changes"
-    )
-  ) +
-  
-  # Axis and legend labels
-  labs(
-    x = expression(log[2](" fold change")),
-    y = expression(-log[10]("adjusted p-value")),
-    color = "Regulation",
-    shape = "Selected genes"
-  ) +
-  
-  # Legend formatting
+      "Non-statistically significant genes")) +
+  scale_fill_manual(values = regulation_colors,
+                    guide = "none") +
+  scale_shape_manual(values = c( "Immune-related DEGs" = 21,
+                                 "Largest fold changes" = 23),
+                     breaks = c("Immune-related DEGs",
+                                "Largest fold changes")) +
+  labs( x = expression(log[2](" fold change")),
+        y = expression(-log[10]("adjusted p-value")),
+        color = "Regulation",
+        shape = "Selected genes") +
   guides(
     color = guide_legend(
       order = 1,
-      override.aes = list(size = 3, alpha = 1)
-    ),
+      override.aes = list(size = 3, alpha = 1)),
     shape = guide_legend(
       order = 2,
-      override.aes = list(fill = "grey75")
-    )
-  ) +
-  
-  # Publication-style formatting
+      override.aes = list(fill = "grey75"))) +
   theme_classic(base_size = 12) +
-  
   theme(
     axis.title = element_text(
       face = "bold",
-      size = 13
-    ),
+      size = 13),
     axis.text = element_text(
       color = "black",
-      size = 11
-    ),
+      size = 11),
     legend.title = element_text(
       face = "bold",
-      size = 11
-    ),
+      size = 11),
     legend.text = element_text(size = 10),
     legend.position = "top",
     legend.box = "vertical",
-    plot.margin = margin(10, 15, 10, 15)
-  )
+    plot.margin = margin(10, 15, 10, 15))
 
 labelled_vp
 
@@ -265,7 +188,6 @@ ggsave(
   height = 6,
   bg = "white"
 )
-
 
 
 # Old code for volcano plots just to keep ----------------------------

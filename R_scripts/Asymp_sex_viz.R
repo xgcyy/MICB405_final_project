@@ -18,10 +18,9 @@ dds = readRDS("output_dataset/dds_asymp_sex.rds")
 #To add color and annotations to volcano plot for upregulated and downregulated genes
 labelled_dat <- dat %>%
   mutate(up_down = case_when(
-    padj < 0.05 & log2FoldChange > 1 ~ "UP", # label genes in the top right quadrant of the volcano plot
-    padj < 0.05 & log2FoldChange < -1 ~ "DOWN", # label genes in the top left quadrant of the volcano plot
-    TRUE ~ "NONE"
-  ))
+    padj < 0.05 & log2FoldChange > 1 ~ "UP", 
+    padj < 0.05 & log2FoldChange < -1 ~ "DOWN",
+    TRUE ~ "NONE"))
 
 #Colored volcano plot -- will label inflammatory genes after GO analysis is added
 labelled_dat %>% 
@@ -33,10 +32,7 @@ labelled_dat %>%
 # volcano plot comparing males vs. females within the asymptomatic SARS-CoV-2 cohort
 # This plot will include all the genes compared but will highlight the differentially expressed ones
 # Extract all differential expression results
-res <- results(
-  dds,
-  contrast = c("sex", "male", "female")
-)
+res <- results(dds, contrast = c("sex", "male", "female"))
 
 # Convert results to dataframe
 volcano_data <- as.data.frame(res) %>%
@@ -46,50 +42,34 @@ head(volcano_data)
 
 volcano_data <- volcano_data %>%
   filter(!is.na(padj), !is.na(log2FoldChange)) %>%
-  mutate(
-    regulation = case_when(
-      padj < 0.05 & log2FoldChange > 0 ~ "Higher in males",
-      padj < 0.05 & log2FoldChange < 0 ~ "Higher in females",
-      TRUE ~ "Not significant"
-    )
-  )
+  mutate(regulation = case_when(padj < 0.05 & log2FoldChange > 0 ~ "Higher in males",
+                                padj < 0.05 & log2FoldChange < 0 ~ "Higher in females",
+                                TRUE ~ "Not significant"))
 table(volcano_data$regulation)
 
 
-volcano_plot <- ggplot(
-  volcano_data,
-  aes(x = log2FoldChange, y = -log10(padj))
-) +
+volcano_plot <- ggplot(volcano_data,
+                       aes(x = log2FoldChange, y = -log10(padj))) +
   geom_point(aes(color = regulation),
              size = 1.5,
              alpha = 1) +
-  
-  scale_color_manual(
-    values = c(
+  scale_color_manual(values = c(
       "Higher in males" = "#94B3FF",
       "Higher in females" = "#E78AC3",
-      "Not significant" = "grey75"
-    )
-  ) +
-  geom_hline(
-    yintercept = -log10(0.05),
-    linetype = "dashed"
-  ) +
-  
+      "Not significant" = "grey75")) +
+  geom_hline(yintercept = -log10(0.05),
+             linetype = "dashed") +
   labs(
     title = "Sex-Associated Differential Gene Expression",
     subtitle = "Asymptomatic SARS-CoV-2 Patients",
     x = "Log2 Fold Change (Male vs. Female)",
     y = expression(-log[10]("Adjusted p-value")),
-    color = "Differential Expression"
-  ) +
-  
+    color = "Differential Expression") +
   theme_classic(base_size = 12) +
   theme(
     plot.title = element_text(face = "bold"),
     axis.title = element_text(face = "bold"),
-    legend.title = element_text(face = "bold")
-  )+
+    legend.title = element_text(face = "bold"))+
   geom_text_repel(
     data = volcano_data %>%
       filter(regulation != "Not significant"),
@@ -98,8 +78,7 @@ volcano_plot <- ggplot(
     fontface = "bold",
     max.overlaps = Inf,
     box.padding = 0.5,
-    point.padding = 0.3
-  )+
+    point.padding = 0.3)+
   geom_hline(yintercept = -log10(0.05), linetype = "dashed") +
   geom_vline(xintercept = c(-1, 1), linetype = "dashed")
 volcano_plot
@@ -164,8 +143,7 @@ heatmap
 # Heat map for significant differentially expressed genes
 sig_genes <- dat$gene_id[
   !is.na(dat$padj) &
-    dat$padj < 0.05
-]
+    dat$padj < 0.05]
 
 length(sig_genes)
 
@@ -178,25 +156,20 @@ Z_sig <- t(scale(t(vsd_sig)))
 # Add sex annotation
 annotation_col <- data.frame(
   Sex = colData(dds)$sex,
-  row.names = colnames(dds)
-)
+  row.names = colnames(dds))
 
 ann_colors <- list(
   Sex = c(
     female = "#E78AC3",
-    male = "#94B3FF"
-  )
-)
+    male = "#94B3FF"))
 
-DEG_heatmap <- pheatmap(
-  Z_sig,
-  annotation_col = annotation_col,
-  annotation_colors = ann_colors,
-  main = "Sex-Associated DEGs in Asymptomatic SARS-CoV-2 Patients",
-  fontsize_row = 10,
-  fontsize_col = 9,
-  scale = "none"
-)
+DEG_heatmap <- pheatmap(Z_sig,
+                        annotation_col = annotation_col,
+                        annotation_colors = ann_colors,
+                        main = "Sex-Associated DEGs in Asymptomatic SARS-CoV-2 Patients",
+                        fontsize_row = 10,
+                        fontsize_col = 9,
+                        scale = "none")
 
 ggsave("figure/htmp_asymp_deg.jpeg",
        DEG_heatmap,
@@ -237,8 +210,7 @@ up_GO_plot <- up_GO_filtered_arranged %>%
     axis.title.y = element_text(face = "bold"),
     legend.title = element_text(face = "bold"),
     legend.text = element_text(face = "bold"),
-    plot.title = element_text(face = "bold")
-  )
+    plot.title = element_text(face = "bold"))
   
 up_GO_plot
 
@@ -282,8 +254,7 @@ down_GO_plot <- down_GO_filtered_arranged %>%
     axis.title.y = element_text(face = "bold"),
     legend.title = element_text(face = "bold"),
     legend.text = element_text(face = "bold"),
-    plot.title = element_text(face = "bold")
-  )
+    plot.title = element_text(face = "bold"))
 down_GO_plot
 
 # Save the plot 

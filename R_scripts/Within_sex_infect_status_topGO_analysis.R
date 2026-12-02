@@ -87,7 +87,7 @@ down_summary <- GenTable(down_GO_data,
                          ranksOf = "down_result",
                          topNodes = length(score(down_result)),
                          numChar = 100)
-                         
+
 
 # Save upregulated GO enrichment results
 write.csv(up_summary,
@@ -108,8 +108,7 @@ dds <- readRDS("output_dataset/dds_male_infection.rds")
 # Use all genes tested in DESeq2 analysis to construct the gene universe
 res_infection <- results(
   dds,
-  contrast = c("infection_status", "asymptomatic", "uninfected")
-)
+  contrast = c("infection_status", "asymptomatic", "uninfected"))
 
 geneUniverse <- rownames(res_infection)[
   !is.na(res_infection$padj)]
@@ -210,17 +209,14 @@ all_GO <- bind_rows(
   female_up %>% mutate(sex = "Female", direction = "Up"),
   female_down %>% mutate(sex = "Female", direction = "Down"),
   male_up %>% mutate(sex = "Male", direction = "Up"),
-  male_down %>% mutate(sex = "Male", direction = "Down")
-)
+  male_down %>% mutate(sex = "Male", direction = "Down"))
 
 # Calculate GeneRatio and make sure p-values are numeric
 all_GO <- all_GO %>%
   mutate(
     GeneRatio = Significant / Annotated,
     weight01 = as.numeric(
-      gsub("[<[:space:]]", "", as.character(weight01))
-    )
-  )
+      gsub("[<[:space:]]", "", as.character(weight01))))
 
 # Select immune-related GO terms -----------------------------------------------
 
@@ -230,9 +226,7 @@ immune_GO <- all_GO %>%
     grepl(
       "immune|inflamm|cytokine|interferon|interleukin|chemokine|viral|virus|antiviral|leukocyte|lymphocyte|macrophage|monocyte|neutrophil|antigen|T-cell|B-cell|T cell|B cell|defense response|NF-kappaB|JAK-STAT",
       Term,
-      ignore.case = TRUE
-    )
-  ) %>%
+      ignore.case = TRUE)) %>%
   arrange(weight01)
 
 # Checks the number of up and downregulated immune related pathways 
@@ -262,11 +256,9 @@ selected_GO <- top_GO %>%
 GO_comparison <- all_GO %>%
   inner_join(
     selected_GO,
-    by = c("GO.ID", "direction")
-  ) %>%
+    by = c("GO.ID", "direction")) %>%
   mutate(
-    logP = -log10(weight01)
-  )
+    logP = -log10(weight01))
 
 # Add column that to tell us if a pathway is significant or not
 GO_comparison <- GO_comparison %>%
@@ -274,9 +266,7 @@ GO_comparison <- GO_comparison %>%
     Significance = ifelse(
       weight01 < 0.05,
       "p < 0.05",
-      "p >= 0.05"
-    )
-  )
+      "p >= 0.05"))
 
 # Select pathways upregulated following infection
 up_GO_comparison <- GO_comparison %>%
@@ -289,53 +279,42 @@ up_GO_plot <- ggplot(
   aes(
     x = reorder(Term, logP),
     y = logP,
-    fill = sex
-  )) +
+    fill = sex)) +
   geom_col(position = position_dodge(width = 0.75),
            width = 0.65) +
   coord_flip() +
   scale_x_discrete(
-    labels = function(x) stringr::str_wrap(x, width = 35)
-  ) +
+    labels = function(x) stringr::str_wrap(x, width = 35)) +
   labs(
     title = "Upregulated immune pathways during asymptomatic infection",
     x = "GO Biological Process",
     y = "-log10(GO enrichment p-value)",
-    fill = "Sex"
-  ) + # Dotted significance cutoff
+    fill = "Sex") + 
   geom_hline(
     yintercept = -log10(0.05),
     linetype = "dotted",
     color = "grey45",
-    linewidth = 0.8
-  ) +
+    linewidth = 0.8) +
   scale_fill_manual(
     values = c(
       "Female" = "#CC79A7",
-      "Male" = "#0072B2"
-    )
-  )+
+      "Male" = "#0072B2"))+
   theme_classic(base_size = 12) +
   theme(
     axis.text.y = element_text(
       size = 11,
-      color = "black"
-    ),
+      color = "black"),
     axis.text.x = element_text(
       size = 11,
-      color = "black"
-    ),
+      color = "black"),
     axis.title.x = element_text(
       size = 12,
-      face = "bold"
-    ),
+      face = "bold"),
     legend.position = "top",
     legend.title = element_text(face = "bold"),
     panel.grid.major.x = element_line(
       color = "grey90",
-      linewidth = 0.3
-    )
-  )
+      linewidth = 0.3))
 up_GO_plot
 
 ggsave("figure/Within_sex_up_GO.jpeg",
@@ -353,54 +332,42 @@ down_GO_plot <- ggplot(
   aes(
     x = reorder(Term, logP),
     y = logP,
-    fill = sex
-  )) +
+    fill = sex)) +
   geom_col(position = position_dodge(width = 0.75),
            width = 0.65) +
   coord_flip() +
   scale_x_discrete(
-    labels = function(x) stringr::str_wrap(x, width = 35)
-  ) +
+    labels = function(x) stringr::str_wrap(x, width = 35)) +
   labs(
     title = "Downregulated immune pathways during asymptomatic infection",
     x = "GO Biological Process",
     y = "-log10(GO enrichment p-value)",
-    fill = "Sex"
-  ) + # Dotted significance cutoff
+    fill = "Sex") + 
   geom_hline(
     yintercept = -log10(0.05),
     linetype = "dotted",
     color = "grey45",
-    linewidth = 0.8
-  ) +
+    linewidth = 0.8) +
   scale_fill_manual(
     values = c(
       "Female" = "#CC79A7",
-      "Male" = "#0072B2"
-    )
-  )+
+      "Male" = "#0072B2"))+
   theme_classic(base_size = 12) +
   theme(
     axis.text.y = element_text(
       size = 11,
-      color = "black"
-    ),
+      color = "black"),
     axis.text.x = element_text(
       size = 11,
-      color = "black"
-    ),
+      color = "black"),
     axis.title.x = element_text(
       size = 12,
-      face = "bold"
-    ),
+      face = "bold"),
     legend.position = "top",
     legend.title = element_text(face = "bold"),
     panel.grid.major.x = element_line(
       color = "grey90",
-      linewidth = 0.3
-    )
-  )
-
+      linewidth = 0.3))
 down_GO_plot
 
 ggsave("figure/Within_sex_down_GO.jpeg",
@@ -415,113 +382,72 @@ dodge <- position_dodge(width = 0.65)
 
 make_generatio_plot <- function(data, plot_title) {
   
-  ggplot(
-    data,
-    aes(
-      x = reorder(Term, GeneRatio),
-      y = GeneRatio,
-      group = sex
-    )
-  ) +
-    
-    geom_col(
-      aes(fill = sex),
-      width = 0.30,
-      position = dodge
-    ) +
-    
+  ggplot(data,
+         aes(x = reorder(Term, GeneRatio),
+             y = GeneRatio,
+             group = sex)) +
+    geom_col(aes(fill = sex),
+             width = 0.30,
+             position = dodge) +
     geom_point(
       aes(
         color = sex,
-        shape = Significance
-      ),
+        shape = Significance),
       size = 3.5,
       stroke = 1.2,
-      position = dodge
-    ) +
-    
+      position = dodge) +
     coord_flip() +
-    
-    # Wrap long GO term names
     scale_x_discrete(
-      labels = function(x) stringr::str_wrap(x, width = 35)
-    ) +
-    
-    # Display GeneRatio as percentage
+      labels = function(x) stringr::str_wrap(x, width = 35)) +
     scale_y_continuous(
       labels = scales::label_percent(),
       breaks = seq(0, 1, 0.2),
       limits = c(0, 1),
-      expand = expansion(mult = c(0, 0.04))
-    ) +
-    
-    # Consistent colours for both sexes
+      expand = expansion(mult = c(0, 0.04))) +
     scale_fill_manual(
       values = c(
         "Female" = "#CC79A7",
-        "Male" = "#0072B2"
-      )
-    ) +
-    
+        "Male" = "#0072B2")) +
     scale_color_manual(
       values = c(
         "Female" = "#CC79A7",
-        "Male" = "#0072B2"
-      ),
-      guide = "none"
-    ) +
-    
-    # Filled and hollow circles indicate significance
+        "Male" = "#0072B2"),
+      guide = "none") +
     scale_shape_manual(
       values = c(
         "p < 0.05" = 16,
-        "p >= 0.05" = 1
-      )
-    ) +
-    
+        "p >= 0.05" = 1)) +
     labs(
       title = plot_title,
       x = "GO Biological Process",
       y = "DEGs per GO term",
       fill = "Sex",
-      shape = "Nominal enrichment"
-    ) +
-    
+      shape = "Nominal enrichment") +
     guides(
       fill = guide_legend(order = 1),
-      shape = guide_legend(order = 2)
-    ) +
-    
+      shape = guide_legend(order = 2)) +
     theme_classic(base_size = 12) +
-    
     theme(
       axis.text.y = element_text(
         size = 14,
-        color = "black"
-      ),
+        color = "black" ),
       axis.text.x = element_text(
         size = 14,
-        color = "black"
-      ),
+        color = "black"),
       axis.title.x = element_text(
         size = 15,
-        face = "bold"
-      ),
+        face = "bold"),
       axis.title.y = element_text(
         size = 15,
-        face = "bold"
-      ),
+        face = "bold"),
       plot.title = element_text(
         size = 14,
-        face = "bold"
-      ),
+        face = "bold"),
       legend.position = "top",
       legend.title = element_text(face = "bold"),
       panel.grid.major.x = element_line(
         color = "grey90",
-        linewidth = 0.3
-      )
-    )
+        linewidth = 0.3))
 }
 
 
@@ -556,9 +482,7 @@ selected_pathways <- GO_comparison %>%
     grepl(
       "innate immune response in mucosa|antimicrobial humoral|regulation of type I interferon production|response to virus|interleukin-27|negative regulation of type II interferon production|activated T cell proliferation",
       Term,
-      ignore.case = TRUE
-    )
-  ) %>%
+      ignore.case = TRUE)) %>%
   dplyr::select(GO.ID, Term, direction) %>%
   distinct()
 
@@ -569,20 +493,17 @@ GO_gene_mapping <- AnnotationDbi::select(
   org.Hs.eg.db,
   keys = unique(selected_pathways$GO.ID),
   columns = c("SYMBOL", "ONTOLOGYALL"),
-  keytype = "GOALL"
-) %>%
+  keytype = "GOALL") %>%
   filter(
     ONTOLOGYALL == "BP",
-    !is.na(SYMBOL)
-  ) %>%
+    !is.na(SYMBOL)) %>%
   dplyr::select(GOALL, SYMBOL) %>%
   distinct()
 
 pathway_genes <- GO_gene_mapping %>%
   inner_join(
     selected_pathways,
-    by = c("GOALL" = "GO.ID")
-  ) %>%
+    by = c("GOALL" = "GO.ID")) %>%
   dplyr::rename(gene_id = SYMBOL) %>%
   distinct()
 
@@ -593,16 +514,14 @@ dds_male <- readRDS("output_dataset/dds_male_infection.rds")
 
 res_female <- results(
   dds_female,
-  contrast = c("infection_status", "asymptomatic", "uninfected")
-) %>%
+  contrast = c("infection_status", "asymptomatic", "uninfected")) %>%
   as.data.frame() %>%
   rownames_to_column("gene_id") %>%
   mutate(sex = "Female")
 
 res_male <- results(
   dds_male,
-  contrast = c("infection_status", "asymptomatic", "uninfected")
-) %>%
+  contrast = c("infection_status", "asymptomatic", "uninfected")) %>%
   as.data.frame() %>%
   rownames_to_column("gene_id") %>%
   mutate(sex = "Male")
@@ -613,14 +532,12 @@ pathway_DEGs <- pathway_genes %>%
   inner_join(
     all_res,
     by = "gene_id",
-    relationship = "many-to-many"
-  ) %>%
+    relationship = "many-to-many") %>%
   filter(
     !is.na(padj),
     padj <= 0.05,
     (direction == "Up" & log2FoldChange > 0) |
-      (direction == "Down" & log2FoldChange < 0)
-  ) %>%
+      (direction == "Down" & log2FoldChange < 0)) %>%
   dplyr::select(
     GOALL,
     Term,
@@ -628,8 +545,7 @@ pathway_DEGs <- pathway_genes %>%
     gene_id,
     sex,
     log2FoldChange,
-    padj
-  ) %>%
+    padj) %>%
   distinct() %>%
   arrange(Term, sex, padj)
 
@@ -637,15 +553,13 @@ View(pathway_DEGs)
 write.csv(
   pathway_DEGs,
   "output_dataset/selected_GO_associated_DEGs.csv",
-  row.names = FALSE
-)
+  row.names = FALSE)
 
 pathway_gene_counts <- pathway_DEGs %>%
   group_by(Term, direction, sex) %>%
   summarise(
     DEG_count = n_distinct(gene_id),
-    .groups = "drop"
-  )
+    .groups = "drop")
 
 print(pathway_gene_counts, n = Inf)
 
@@ -653,8 +567,7 @@ print(pathway_gene_counts, n = Inf)
 mucosa_genes <- pathway_DEGs %>%
   filter(
     Term == "innate immune response in mucosa",
-    direction == "Up"
-  ) %>%
+    direction == "Up") %>%
   arrange(padj)
 
 print(mucosa_genes)
@@ -662,8 +575,7 @@ print(mucosa_genes)
 interferon_genes <- pathway_DEGs %>%
   filter(
     Term == "regulation of type I interferon production",
-    direction == "Up"
-  ) %>%
+    direction == "Up") %>%
   arrange(padj)
 
 print(interferon_genes)
@@ -672,8 +584,7 @@ print(interferon_genes)
 antiviral_genes <- pathway_DEGs %>%
   filter(
     Term == "response to virus",
-    direction == "Down"
-  ) %>%
+    direction == "Down") %>%
   arrange(padj)
 
 print(antiviral_genes)
@@ -683,21 +594,14 @@ pathway_overlap <- pathway_DEGs %>%
   summarise(
     Female_only = length(setdiff(
       gene_id[sex == "Female"],
-      gene_id[sex == "Male"]
-    )),
-    
+      gene_id[sex == "Male"])),
     Male_only = length(setdiff(
       gene_id[sex == "Male"],
-      gene_id[sex == "Female"]
-    )),
-    
+      gene_id[sex == "Female"])),
     Shared = length(intersect(
       gene_id[sex == "Female"],
-      gene_id[sex == "Male"]
-    )),
-    
-    .groups = "drop"
-  )
+      gene_id[sex == "Male"])),
+    .groups = "drop")
 
 print(pathway_overlap, n = Inf)
 
@@ -728,14 +632,12 @@ top_antiviral <- antiviral_genes %>%
 # Additional biologically relevant genes
 additional_antiviral <- c(
   "IFITM1", "IFITM2", "IFITM3",
-  "IRF3", "CREBZF"
-)
+  "IRF3", "CREBZF")
 
 # Combine the selected genes
 antiviral_gene_names <- unique(c(
   top_antiviral,
-  additional_antiviral
-))
+  additional_antiviral))
 
 length(mucosa_gene_names)
 length(interferon_gene_names)
@@ -746,122 +648,84 @@ metadata <- metadata %>%
   mutate(
     sex = factor(
       sex,
-      levels = c("female", "male")
-    ),
+      levels = c("female", "male")),
     infection_status = factor(
       infection_status,
-      levels = c("uninfected", "asymptomatic")
-    )
-  )
+      levels = c("uninfected", "asymptomatic")))
 
 sample_order <- rownames(metadata)[
-  order(metadata$sex, metadata$infection_status)
-]
+  order(metadata$sex, metadata$infection_status)]
 
 vsd <- vsd[, sample_order, drop = FALSE]
 
 annotation_col <- data.frame(
   Sex = metadata[sample_order, "sex"],
-  Infection = metadata[sample_order, "infection_status"]
-)
+  Infection = metadata[sample_order, "infection_status"])
 
 rownames(annotation_col) <- sample_order
 
 annotation_colors <- list(
   Sex = c(
     female = "#CC79A7",
-    male = "#0072B2"
-  ),
+    male = "#0072B2"),
   Infection = c(
     uninfected = "#66C2A5",
-    asymptomatic = "#F4B183"
-  )
-)
+    asymptomatic = "#F4B183"))
 
 heatmap_colors <- colorRampPalette(
-  c("#2166AC", "#F7F7F7", "#B2182B")
-)(100)
+  c("#2166AC", "#F7F7F7", "#B2182B"))
 
 heatmap_breaks <- seq(-2.5, 2.5, length.out = 101)
 
 
 make_pathway_heatmap <- function(gene_names, plot_title) {
-  
-  # Retain genes present in the expression matrix
   gene_names <- intersect(gene_names, rownames(vsd))
-  
-  # Extract expression values
   expression_matrix <- vsd[gene_names, , drop = FALSE]
-  
-  # Calculate row-wise Z-scores
   Z <- t(scale(t(expression_matrix)))
-  
-  # Remove rows with undefined Z-scores
   Z <- Z[apply(Z, 1, function(x) all(is.finite(x))), ,
          drop = FALSE]
-  
-  # Generate heatmap
-  pheatmap(
-    Z,
-    main = plot_title,
-    
-    color = heatmap_colors,
-    breaks = heatmap_breaks,
-    
-    annotation_col = annotation_col,
-    annotation_colors = annotation_colors,
-    
-    cluster_rows = TRUE,
-    cluster_cols = FALSE,
-    
-    gaps_col = c(4, 8, 12),
-    
-    show_rownames = TRUE,
-    show_colnames = FALSE,
-    
-    fontsize = 11,
-    fontsize_row = 11,
-    
-    border_color = NA,
-    
-    legend_breaks = c(-2.5, -1, 0, 1, 2.5),
-    legend_labels = c("≤ -2.5", "-1", "0", "1", "≥ 2.5")
-  )
+  pheatmap(Z,
+           main = plot_title,
+           color = heatmap_colors,
+           breaks = heatmap_breaks,
+           annotation_col = annotation_col,
+           annotation_colors = annotation_colors,
+           cluster_rows = TRUE,
+           cluster_cols = FALSE,
+           gaps_col = c(4, 8, 12),
+           show_rownames = TRUE,
+           show_colnames = FALSE,
+           fontsize = 11,
+           fontsize_row = 11,
+           border_color = NA,
+           legend_breaks = c(-2.5, -1, 0, 1, 2.5),
+           legend_labels = c("≤ -2.5", "-1", "0", "1", "≥ 2.5"))
 }
 
 mucosa_heatmap <- make_pathway_heatmap(
   mucosa_gene_names,
-  "Innate immune response in mucosa"
-)
+  "Innate immune response in mucosa")
 
 interferon_heatmap <- make_pathway_heatmap(
   interferon_gene_names,
-  "Regulation of type I interferon production"
-)
+  "Regulation of type I interferon production")
 
 antiviral_heatmap <- make_pathway_heatmap(
   antiviral_gene_names,
-  "Response to virus"
-)
+  "Response to virus")
 
 
-ggsave(
-  "figure/Figure5A_mucosa_heatmap.png",
-  mucosa_heatmap$gtable,
-  width = 8,
-  height = 4
-)
+ggsave("figure/Figure5A_mucosa_heatmap.png",
+       mucosa_heatmap$gtable,
+       width = 8,
+       height = 4)
 
-ggsave(
-  "figure/Figure5B_interferon_heatmap.png",
-  interferon_heatmap$gtable,
-  width = 8,
-  height = 6
-)
+ggsave("figure/Figure5B_interferon_heatmap.png",
+       interferon_heatmap$gtable,
+       width = 8,
+       height = 6)
 
-ggsave(
-  "figure/Figure5C_antiviral_heatmap.png",
-  antiviral_heatmap$gtable,
-  width = 8,
-  height = 6
-)
+ggsave("figure/Figure5C_antiviral_heatmap.png",
+       antiviral_heatmap$gtable,
+       width = 8,
+       height = 6)

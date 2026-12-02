@@ -93,8 +93,7 @@ up_GO_plot <- up_GO_filtered_arranged %>%
     axis.title.y = element_text(face = "bold"),
     legend.title = element_text(face = "bold"),
     legend.text = element_text(face = "bold"),
-    plot.title = element_text(face = "bold")
-  )
+    plot.title = element_text(face = "bold"))
 
 up_GO_plot
 
@@ -138,8 +137,7 @@ down_GO_plot <- down_GO_filtered_arranged %>%
     axis.title.y = element_text(face = "bold"),
     legend.title = element_text(face = "bold"),
     legend.text = element_text(face = "bold"),
-    plot.title = element_text(face = "bold")
-  )
+    plot.title = element_text(face = "bold"))
 
 down_GO_plot
 

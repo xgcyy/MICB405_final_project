@@ -18,9 +18,7 @@ for (file in files) {
       file.path("datasets", file),
       sep = "\t",
       col.names = c("gene_id", "total", "antisense", "normal"),
-      skip = 4
-    )
-  )
+      skip = 4))
 }
 
 # New data frame with gene names and read counts.

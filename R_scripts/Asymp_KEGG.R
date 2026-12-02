@@ -16,16 +16,14 @@ male_up_ids <- bitr(
   male_up_genes,
   fromType = "SYMBOL",
   toType = "ENTREZID",
-  OrgDb = org.Hs.eg.db
-)
+  OrgDb = org.Hs.eg.db)
 
 male_up_ids
 
 male_up_kegg <- enrichKEGG(
   gene = male_up_ids$ENTREZID,
   organism = "hsa",
-  pvalueCutoff = 0.05
-)
+  pvalueCutoff = 0.05)
 
 as.data.frame(male_up_kegg)
 dotplot(male_up_kegg)

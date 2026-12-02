@@ -21,53 +21,39 @@ dds = readRDS("output_dataset/dds_infection.rds")
 
 # Select top 10 GO BP terms
 up_GO_filtered <- up_pathway %>%
-  mutate(
-    GeneRatio = Significant / Annotated,
-    weight01 = as.numeric(gsub("<\\s*", "", weight01))
-  ) %>%
-  filter(
-    weight01 <= 0.05,
-    Term %in% c(
-      "innate immune response in mucosa",
-      "positive regulation of platelet activati...",
-      "negative regulation of megakaryocyte dif..."
-    )
-  ) %>%
+  mutate(GeneRatio = Significant / Annotated,
+         weight01 = as.numeric(gsub("<\\s*", "", weight01))) %>%
+  filter(weight01 <= 0.05,
+         Term %in% c(
+           "innate immune response in mucosa",
+           "positive regulation of platelet activati...",
+           "negative regulation of megakaryocyte dif...")) %>%
   arrange(weight01)
 
 # Retrieve GO BP annotations
-go_annotations <- AnnotationDbi::select(
-  org.Hs.eg.db,
-  keys = keys(org.Hs.eg.db, keytype = "ENTREZID"),
-  columns = c("SYMBOL", "GOALL", "ONTOLOGYALL"),
-  keytype = "ENTREZID"
-) %>%
+go_annotations <- AnnotationDbi::select(org.Hs.eg.db,
+                                        keys = keys(org.Hs.eg.db, keytype = "ENTREZID"),
+                                        columns = c("SYMBOL", "GOALL", "ONTOLOGYALL"),
+                                        keytype = "ENTREZID") %>%
   filter(ONTOLOGYALL == "BP")
 
 # Match annotations to top 10 GO BP terms
 up_GO_genes <- go_annotations %>%
-  inner_join(
-    up_GO_filtered %>%
-      dplyr::select(GO.ID, Term),
-    by = c("GOALL" = "GO.ID")
-  )
+  inner_join(up_GO_filtered %>%
+               dplyr::select(GO.ID, Term),
+             by = c("GOALL" = "GO.ID"))
 
 # Classify DEGs
 deg <- deg %>%
-  mutate(
-    up_down = case_when(
-      padj < 0.05 & log2FoldChange > 1 ~ "UP",
-      padj < 0.05 & log2FoldChange < -1 ~ "DOWN",
-      TRUE ~ "NONE"
-    )
-  )
+  mutate(up_down = case_when(
+    padj < 0.05 & log2FoldChange > 1 ~ "UP",
+    padj < 0.05 & log2FoldChange < -1 ~ "DOWN",
+    TRUE ~ "NONE"))
 
 # Match GO-associated genes with upregulated DEGs
 up_GO_DEGs <- up_GO_genes %>%
-  inner_join(
-    deg %>% filter(up_down == "UP"),
-    by = c("SYMBOL" = "gene_id")
-  )
+  inner_join(deg %>% filter(up_down == "UP"),
+             by = c("SYMBOL" = "gene_id"))
 
 up_GO_DEGs %>%
   dplyr::select(SYMBOL, Term, log2FoldChange, padj)
@@ -75,28 +61,21 @@ up_GO_DEGs %>%
 
 gene_GO_groups <- up_GO_DEGs %>%
   group_by(SYMBOL) %>%
-  summarise(
-    GO_term = if_else(
-      n_distinct(Term) > 1,
-      "Multiple GO BP",
-      dplyr::first(Term)
-    ),
-    .groups = "drop"
-  )
+  summarise(GO_term = if_else(
+    n_distinct(Term) > 1,
+    "Multiple GO BP",
+    dplyr::first(Term)),
+    .groups = "drop")
 
 deg_annotated <- deg %>%
-  left_join(
-    gene_GO_groups,
-    by = c("gene_id" = "SYMBOL")
-  )
+  left_join(gene_GO_groups,
+            by = c("gene_id" = "SYMBOL"))
 
 #To add color and annotations to volcano plot for upregulated and downregulated genes
 labelled_dat <- deg_annotated %>%
-  mutate(up_down = case_when(
-    padj < 0.05 & log2FoldChange > 1 ~ "UP", # label genes in the top right quadrant of the volcano plot
-    padj < 0.05 & log2FoldChange < -1 ~ "DOWN", # label genes in the top left quadrant of the volcano plot
-    TRUE ~ "NONE"
-  ))
+  mutate(up_down = case_when( padj < 0.05 & log2FoldChange > 1 ~ "UP", 
+                              padj < 0.05 & log2FoldChange < -1 ~ "DOWN", 
+                              TRUE ~ "NONE"))
 
 #Colored volcano plot -- will label inflammatory genes after GO analysis is added
 labelled_dat %>% 
